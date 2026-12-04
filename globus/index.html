@@ -45,6 +45,7 @@ h1{margin:8px 0 0;font-size:22px;letter-spacing:1px}
 <div id="info"><div id="nm">6 материков и 4 океана</div><div id="fk">Нажми на глобус – Пятёркин расскажет, что там.</div><div id="row"></div></div>
 <div class="btns">
  <button id="bs">▶ Слушать Пятёркина</button>
+ <button id="bi">▶ Как играть с глобусом</button>
  <button id="bg" class="g">🎮 Игра: найди материк</button>
 </div>
 <audio id="au" preload="auto"></audio>
@@ -143,8 +144,14 @@ function next(){if(!game.q.length){bub.textContent='Ура! Все 6 матер�
 function guess(k){if(game.busy)return;if(k==game.t){game.ok++;stars();sel=k;tg=1;bub.textContent='Верно! Молодец!';say('da');game.busy=1;setTimeout(()=>{game.busy=0;tg=0;next()},2200)}
  else{bub.textContent=(k==7?'Это остров':'Это '+N[k][0])+'. Ищи '+ACC[game.t]+'!';say('net')}}
 bg.onclick=()=>{game={q:[1,2,3,4,5,6].sort(()=>Math.random()-.5),ok:0};bg.textContent='🎮 Начать заново';stars();say('g0');setTimeout(()=>{if(game)next()},4200);bub.classList.add('big');bub.textContent='Сыграем!';sel=0;row.innerHTML=''};
-const bs=document.getElementById('bs');bs.onclick=()=>{if(!au.paused&&au.src.includes('intro')){au.pause();bs.textContent='▶ Слушать Пятёркина';return}say('intro');bs.textContent='⏸ Пауза'};
-au.onended=()=>bs.textContent='▶ Слушать Пятёркина';
+// QR со страницы атласа (?p=05): первая кнопка – голос этой страницы, вторая – про глобус
+const PG=(new URLSearchParams(location.search).get('p')||'').replace(/\D/g,'').padStart(2,'0');
+const bs=document.getElementById('bs'),bi=document.getElementById('bi'),T0=PG!='00'?'▶ Слушать страницу '+(+PG):'▶ Слушать Пятёркина';bs.textContent=T0;
+if(PG=='00')bi.style.display='none';
+function sayU(u,btn,t){if(!au.paused&&au.src.endsWith('/'+u.split('/').pop())){au.pause();btn.textContent=t;return}au.src=u;au.play().catch(()=>{});[bs,bi].forEach(x=>x.textContent=x==bs?T0:'▶ Как играть с глобусом');btn.textContent='⏸ Пауза'}
+bs.onclick=()=>PG!='00'?sayU('../audio/'+PG+'.mp3',bs,T0):sayU('a/intro.mp3',bs,T0);
+bi.onclick=()=>sayU('a/intro.mp3',bi,'▶ Как играть с глобусом');
+au.onended=()=>{bs.textContent=T0;bi.textContent='▶ Как играть с глобусом'};
 </script>
 </body>
 </html>
