@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Пятёркин – книги</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Пятёркин"><meta name="theme-color" content="#2152b5">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,system-ui,Arial,sans-serif;background:#fff6db;color:#1d2b4f;min-height:100vh}
+.scr{display:none;min-height:100vh}.scr.on{display:block}
+#lock{display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}#lock.on{display:flex}
+#lock img{width:170px;height:170px;border-radius:28px;background:#ffd65a;box-shadow:0 6px 20px #0002}
+h1{font-size:26px;margin:18px 0 6px;color:#2152b5}
+.hint{color:#555;margin:0 0 18px}
+input{font-size:22px;padding:14px 16px;border-radius:14px;border:3px solid #2152b5;width:100%;max-width:320px;text-align:center}
+.btn{font-size:21px;font-weight:700;border:0;border-radius:16px;padding:14px 26px;background:#2152b5;color:#fff;margin-top:14px;cursor:pointer}
+.err{color:#d22;min-height:24px;margin-top:10px;font-weight:600}
+header{position:sticky;top:0;z-index:5;background:#2152b5;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header b{font-size:20px;flex:1}header button{font-size:18px;background:#fff3;color:#fff;border:0;border-radius:12px;padding:8px 14px}
+.hello{display:flex;align-items:center;gap:12px;padding:14px}
+.hello video{width:110px;height:110px;object-fit:cover;border-radius:18px;background:#fff}
+.bub{background:#fff;border-radius:16px;padding:12px 14px;font-size:18px;font-weight:600;box-shadow:0 3px 10px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:6px 14px 30px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px #0002;cursor:pointer}
+.card img{width:100%;display:block;aspect-ratio:560/794;object-fit:cover;background:#eee}
+.card div{padding:8px 10px;font-weight:700;font-size:17px}.card small{display:block;font-weight:400;color:#666;font-size:13px}
+.pg{max-width:700px;margin:0 auto;padding:10px 10px 140px}
+.pg img{width:100%;border-radius:10px;box-shadow:0 4px 16px #0003;background:#fff;display:block}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fffffff2;box-shadow:0 -4px 16px #0002;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px}
+.bar video{width:84px;height:84px;object-fit:cover;border-radius:16px;background:#ffd65a;flex:none}
+.bar .play{flex:1;font-size:21px;padding:16px 10px;margin:0;background:#e8462e}
+.bar .play.on{background:#2a9d4b}
+.nav{font-size:28px;width:56px;height:56px;border-radius:50%;border:0;background:#2152b5;color:#fff;flex:none}
+.nav:disabled{opacity:.3}
+.pn{text-align:center;font-weight:700;color:#2152b5;margin:8px 0 4px;font-size:18px}
+.load{padding:40px;text-align:center;color:#2152b5;font-weight:700}
+</style></head><body>
+<div id="lock" class="scr on">
+  <img src="icon512.png" alt="">
+  <h1>Привет! Я Пятёркин!</h1>
+  <p class="hint">Это наши книжки. Введи пароль:</p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="пароль">
+  <button class="btn" id="go">Открыть</button>
+  <div class="err" id="err"></div>
+</div>
+<div id="lib" class="scr">
+  <header><b>Мои книжки</b><button id="out">Выйти</button></header>
+  <div class="hello"><video id="hv" autoplay muted loop playsinline></video><div class="bub">Выбирай книжку – я всё расскажу!</div></div>
+  <div class="grid" id="grid"></div>
+</div>
+<div id="book" class="scr">
+  <header><button id="back">‹ Книжки</button><b id="bt"></b></header>
+  <div class="pg"><div class="pn" id="pn"></div><img id="pimg" alt=""></div>
+  <div class="bar"><button class="nav" id="prev">‹</button><video id="bv" muted loop playsinline></video><button class="btn play" id="play">▶ Слушать</button><button class="nav" id="next">›</button></div>
+  <audio id="au"></audio>
+</div>
+<script>
+const $=id=>document.getElementById(id);let KEY=null,BOOKS=null,cur=null,idx=0;const urls={};
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
+async function derive(pw){const c=await (await fetch('config.json',{cache:'no-store'})).json();
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array(c.salt.match(/../g).map(h=>parseInt(h,16))),iterations:c.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['decrypt'])}
+async function dec(path){const b=new Uint8Array(await (await fetch(path)).arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KEY,b.slice(12))}
+async function blobUrl(path,type){if(urls[path])return urls[path];const u=URL.createObjectURL(new Blob([await dec(path)],{type}));urls[path]=u;return u}
+async function openLib(){BOOKS=JSON.parse(new TextDecoder().decode(await dec('d/books.bin'))).books;
+ show('lib');$('hv').src=await blobUrl('d/v_govorit.bin','video/mp4');$('grid').innerHTML='';
+ for(const b of BOOKS){const d=document.createElement('div');d.className='card';d.innerHTML=`<img><div>${b.title}<small>${b.sub}</small></div>`;d.onclick=()=>openBook(b,0);$('grid').append(d);blobUrl(b.cover,'image/jpeg').then(u=>d.querySelector('img').src=u)}}
+async function openBook(b,i){cur=b;$('bt').textContent=b.title;show('book');await page(i)}
+async function page(i){idx=i;const p=cur.pages[i];stop();$('pn').textContent=`с. ${p.n} – ${p.name}`;$('pimg').src='';
+ $('prev').disabled=i===0;$('next').disabled=i===cur.pages.length-1;
+ $('pimg').src=await blobUrl(p.img,'image/jpeg');$('bv').src=await blobUrl(p.video,'video/mp4');$('bv').pause();$('bv').currentTime=0;
+ $('au').src=await blobUrl(p.audio,'audio/mpeg');scrollTo(0,0);
+ const n=cur.pages[i+1];if(n){blobUrl(n.img,'image/jpeg');blobUrl(n.audio,'audio/mpeg')}}
+function stop(){$('au').pause();$('bv').pause();$('play').classList.remove('on');$('play').textContent='▶ Слушать'}
+$('play').onclick=()=>{if($('au').paused){$('au').play();$('bv').play();$('play').classList.add('on');$('play').textContent='❚❚ Пауза'}else stop()};
+$('au').onended=stop;
+$('prev').onclick=()=>idx>0&&page(idx-1);$('next').onclick=()=>idx<cur.pages.length-1&&page(idx+1);
+$('back').onclick=()=>{stop();show('lib')};
+$('out').onclick=()=>{localStorage.removeItem('k');location.reload()};
+async function tryKey(){try{await openLib();return true}catch(e){return false}}
+$('go').onclick=async()=>{$('err').textContent='Проверяю…';try{KEY=await derive($('pw').value.trim())}catch(e){$('err').textContent='Ошибка';return}
+ if(await tryKey()){localStorage.setItem('k',JSON.stringify(await crypto.subtle.exportKey('jwk',KEY)));$('err').textContent=''}else{$('err').textContent='Неверный пароль';KEY=null}};
+$('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+(async()=>{const k=localStorage.getItem('k');if(k){try{KEY=await crypto.subtle.importKey('jwk',JSON.parse(k),{name:'AES-GCM'},true,['decrypt']);if(await tryKey())return}catch(e){}localStorage.removeItem('k')}})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
