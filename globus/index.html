@@ -32,6 +32,11 @@ h1{margin:8px 0 0;font-size:22px;letter-spacing:1px}
 .btns button.g{background:#ffd23f}
 #score{font-size:22px;letter-spacing:2px;min-height:26px}
 .sm{font-size:10px;opacity:.6;padding:4px 6px 12px}
+#sun{position:absolute;font-size:46px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 0 14px #ffd23f);display:none;z-index:6}
+#me{position:absolute;transform:translate(-50%,-100%);pointer-events:none;display:none;z-index:7;font-weight:bold;font-size:13px;color:#c62828;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff;white-space:nowrap}
+#dnp{display:none;margin:6px 10px 0;background:#fff;color:#1b3d8f;border-radius:16px;padding:8px}
+#dnp input{width:90%;accent-color:#ffd23f}#dnt{font-weight:bold;font-size:17px}
+#dnp button{font-size:15px;font-weight:bold;border:0;border-radius:20px;padding:8px 12px;background:#ffd23f;color:#1b3d8f;margin:3px}
 .zv{cursor:pointer}.hop{animation:hop .6s}@keyframes hop{30%{transform:translateY(-12px) scale(1.12)}60%{transform:translateY(0) scale(.96)}}
 </style>
 </head>
@@ -41,13 +46,15 @@ h1{margin:8px 0 0;font-size:22px;letter-spacing:1px}
  <video src="https://masterpiecer-videos.s3.yandex.net/21516185efde11f181a2a622b936bbd8.mp4" poster="s/a03_kot_globus.webp" autoplay muted loop playsinline></video>
  <div class="bub" id="bub">Крути глобус пальцем! Нажми на материк или океан.</div>
 </div>
-<div id="wrap"><canvas id="gl"></canvas></div>
+<div id="wrap"><canvas id="gl"></canvas><div id="sun">☀️</div><div id="me">📍 Ты здесь</div></div>
 <div id="score"></div>
+<div id="dnp"><div id="dnt"></div><input type="range" id="dns" min="0" max="1440" step="10"><div><button id="dnn">🕒 Сейчас</button><button id="dnplay">▶ Земля вертится</button></div></div>
 <div id="info"><div id="nm">6 материков и 4 океана</div><div id="fk">Нажми на глобус – Пятёркин расскажет, что там.</div><div id="row"></div></div>
 <div class="btns">
  <button id="bs">▶ Слушать Пятёркина</button>
  <button id="bi">▶ Как играть с глобусом</button>
  <button id="bg" class="g">🎮 Игра: найди материк</button>
+ <button id="dnb" class="g">☀ День и ночь</button>
  <a href="../pasport/"><button>📘 Мой паспорт</button></a>
 </div>
 <audio id="au" preload="auto"></audio>
@@ -79,7 +86,7 @@ function proj(lo,la,B){const w=[Math.cos(la*R)*Math.cos(lo*R),Math.cos(la*R)*Mat
 const gl=cv.getContext('webgl2',{antialias:true,premultipliedAlpha:false})||cv.getContext('webgl',{antialias:true,premultipliedAlpha:false});const G2=!!(window.WebGL2RenderingContext&&gl instanceof WebGL2RenderingContext);
 const VS=(G2?'#version 300 es\nin':'attribute')+' vec2 p;'+(G2?'out':'varying')+' vec2 q;void main(){q=p;gl_Position=vec4(p,0.,1.);}';
 const FS=(G2?'#version 300 es\n':'#extension GL_OES_standard_derivatives : enable\n')+`precision highp float;${G2?'in':'varying'} vec2 q;${G2?'out vec4 o;':''}
-uniform sampler2D tc,ti;uniform vec3 E,Nn,F;uniform float sel,t,tg,rs,px;
+uniform sampler2D tc,ti;uniform vec3 E,Nn,F,SUN;uniform float sel,t,tg,rs,px,dn;
 float idAt(vec2 uv){return floor(${G2?'texture':'texture2D'}(ti,uv).r*255./16.+.5);}
 void main(){vec2 v=q*rs;float r2=dot(v,v);vec4 c;
  if(r2>1.){float a=clamp(1.-(sqrt(r2)-1.)/.07,0.,1.);c=vec4(.45,.7,1.,a*a*.55);}
@@ -91,6 +98,7 @@ void main(){vec2 v=q*rs;float r2=dot(v,v);vec4 c;
    bool edge=on&&(abs(idAt(uv+vec2(e,0.))-sel)>.5||abs(idAt(uv-vec2(e,0.))-sel)>.5||abs(idAt(uv+vec2(0.,e*2.))-sel)>.5||abs(idAt(uv-vec2(0.,e*2.))-sel)>.5);
    vec3 hc=tg>.5?vec3(.2,.85,.3):vec3(1.,.85,.2);
    if(edge)c.rgb=hc;else if(on)c.rgb=mix(c.rgb,vec3(1.,.97,.8),.22+.1*sin(t*5.));else c.rgb*=.6;}
+  if(dn>0.){float d=dot(w,SUN);float L=smoothstep(-.06,.06,d);vec3 nt=c.rgb*.16+vec3(.02,.035,.11);c.rgb=mix(nt,c.rgb*1.05,L);c.rgb+=vec3(1.,.55,.15)*.22*exp(-d*d*260.);}
   float rho=sqrt(r2);c.rgb*=clamp(1.08-.32*rho*rho*rho-.06*(v.x-v.y),.6,1.1);
   float a=clamp((1.-rho)*px*.5,0.,1.);c=vec4(mix(vec3(.45,.7,1.),c.rgb,a),1.);}
  ${G2?'o=c;':'gl_FragColor=c;'}}`;
@@ -114,13 +122,17 @@ function size(){S=Math.min(window.innerWidth-12,Math.round(window.innerHeight*.5
 size();addEventListener('resize',size);
 let tg=0,t0=performance.now();
 function frame(now){const t=(now-t0)/1000;
- if(!drag){if(idle<now&&!game)lon0+=vlon*0.016;else{lon0+=vlon*0.016;vlon*=.93}}
+ if(dn&&dnPlay){dnT+=144000;const sp=sunLL(dnT);lon0=sp[0]+70;lat0+=(18-lat0)*.05;dnSync()}
+ if(!drag&&!(dn&&dnPlay)){if(idle<now&&!game&&!dn)lon0+=vlon*0.016;else{lon0+=vlon*0.016;vlon*=.93}}
  lat0=Math.max(-75,Math.min(75,lat0));const B=basis();
  if(ready==2){gl.uniform3fv(U('E'),B.e);gl.uniform3fv(U('Nn'),B.n);gl.uniform3fv(U('F'),B.f);gl.uniform1f(U('sel'),sel);gl.uniform1f(U('t'),t);gl.uniform1f(U('tg'),tg);gl.uniform1f(U('rs'),RS);gl.uniform1f(U('px'),Math.max(1.5,2048/(cv.width/RS)*1.2));
+  const SV=sunV(dnT);gl.uniform3fv(U('SUN'),SV);gl.uniform1f(U('dn'),dn?1:0);
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
  const r=S/2/RS,c=S/2;
  lbs.forEach(o=>{const[x,y,z]=proj(o.lo,o.la,B),me=o.k==sel;o.d.style.left=(c+x*r)+'px';o.d.style.top=(c-y*r)+'px';o.d.style.zIndex=me?5:1;o.d.style.fontSize=me&&!game?'17px':'';o.d.style.opacity=z>.25?Math.min(1,(z-.25)*4)*(sel&&!game&&!me?.45:1):0});
- sts.forEach(o=>{const[x,y,z]=proj(o.lo,o.la,B);const on=o.k==sel&&z>.15&&!game;o.d.classList.toggle('on',on);o.d.style.left=(c+x*r)+'px';o.d.style.top=(c-y*r)+'px';o.d.style.width=(r*.29)+'px';o.d.style.setProperty('--k',(.55+.45*Math.max(z,0)).toFixed(2))});
+ if(dn){const sp=sunLL(dnT),[sx,sy,sz]=proj(sp[0],sp[1],B),l=Math.hypot(sx,sy)||1,k=sz>0&&l<.6?.0:1,ux=l<.05?-.7:sx/l,uy=l<.05?.7:sy/l,rr=r*(sz>0?1.0:.92);sunEl.style.left=(c+ux*rr)+'px';sunEl.style.top=(c-uy*rr)+'px';sunEl.style.opacity=sz>-.2?1:.45;sunEl.style.fontSize=(sz>-.2?46:34)+'px';
+  const[mx,my,mz]=proj(ME[1],ME[0],B);meEl.style.left=(c+mx*r)+'px';meEl.style.top=(c-my*r)+'px';meEl.style.opacity=mz>.1?1:0}
+ sts.forEach(o=>{const[x,y,z]=proj(o.lo,o.la,B);const on=o.k==sel&&z>.15&&!game&&!dn;o.d.classList.toggle('on',on);o.d.style.left=(c+x*r)+'px';o.d.style.top=(c-y*r)+'px';o.d.style.width=(r*.29)+'px';o.d.style.setProperty('--k',(.55+.45*Math.max(z,0)).toFixed(2))});
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 // касания
@@ -148,6 +160,22 @@ function next(){if(!game.q.length){bub.textContent='Ура! Все 6 матер�
 function guess(k){if(game.busy)return;if(k==game.t){game.ok++;stars();sel=k;tg=1;bub.textContent='Верно! Молодец!';say('da');game.busy=1;setTimeout(()=>{game.busy=0;tg=0;next()},2200)}
  else{bub.textContent=(k==7?'Это остров':'Это '+N[k][0])+'. Ищи '+ACC[game.t]+'!';say('net')}}
 bg.onclick=()=>{game={q:[1,2,3,4,5,6].sort(()=>Math.random()-.5),ok:0};bg.textContent='🎮 Начать заново';stars();say('g0');setTimeout(()=>{if(game)next()},4200);bub.classList.add('big');bub.textContent='Сыграем!';sel=0;row.innerHTML=''};
+// день и ночь: Солнце по настоящему времени (склонение по дню года, полдень – на меридиане)
+const TZ={'Europe/Moscow':[55.75,37.6],'Europe/Kaliningrad':[54.7,20.5],'Europe/Samara':[53.2,50.1],'Europe/Volgograd':[48.7,44.5],'Asia/Yekaterinburg':[56.8,60.6],'Asia/Omsk':[55,73.4],'Asia/Novosibirsk':[55,82.9],'Asia/Barnaul':[53.3,83.8],'Asia/Krasnoyarsk':[56,92.9],'Asia/Irkutsk':[51.8,107.6],'Asia/Chita':[52,113.5],'Asia/Yakutsk':[62,129.7],'Asia/Vladivostok':[43.1,131.9],'Asia/Magadan':[59.6,150.8],'Asia/Kamchatka':[53,158.6]};
+const ME=(()=>{try{return TZ[Intl.DateTimeFormat().resolvedOptions().timeZone]}catch(e){}})()||[55,-new Date().getTimezoneOffset()/4];
+let dn=false,dnPlay=false,dnT=Date.now();const sunEl=document.getElementById('sun'),meEl=document.getElementById('me'),dnp=document.getElementById('dnp'),dns=document.getElementById('dns'),dnt=document.getElementById('dnt'),dnb=document.getElementById('dnb'),dpl=document.getElementById('dnplay');
+function sunLL(ms){const d=new Date(ms),y0=Date.UTC(d.getUTCFullYear(),0,0),doy=(ms-y0)/864e5,dec=-23.44*Math.cos(2*Math.PI/365*(doy+10)),h=d.getUTCHours()+d.getUTCMinutes()/60;let lo=-(h-12)*15;lo=((lo+540)%360)-180;return[lo,dec]}
+function sunV(ms){const[lo,la]=sunLL(ms);return[Math.cos(la*R)*Math.cos(lo*R),Math.cos(la*R)*Math.sin(lo*R),Math.sin(la*R)]}
+function isDay(ms){const v=sunV(ms),m=[Math.cos(ME[0]*R)*Math.cos(ME[1]*R),Math.cos(ME[0]*R)*Math.sin(ME[1]*R),Math.sin(ME[0]*R)];return v[0]*m[0]+v[1]*m[1]+v[2]*m[2]>0}
+const D0=new Date();D0.setHours(0,0,0,0);
+function dnSync(){const d=new Date(dnT);dnt.textContent='У тебя: '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+(isDay(dnT)?' – ☀ день':' – 🌙 ночь');bub.classList.remove('big');bub.textContent=isDay(dnT)?'Сейчас у тебя день!':'Сейчас у тебя ночь!';dns.value=((dnT-D0.getTime())/60000%1440+1440)%1440}
+dns.oninput=()=>{dnPlay=false;dpl.textContent='▶ Земля вертится';dnT=D0.getTime()+dns.value*60000;dnSync()};
+document.getElementById('dnn').onclick=()=>{dnPlay=false;dpl.textContent='▶ Земля вертится';dnT=Date.now();lon0=ME[1];lat0=Math.max(-40,ME[0]-15);dnSync()};
+dpl.onclick=()=>{dnPlay=!dnPlay;dpl.textContent=dnPlay?'⏸ Стоп':'▶ Земля вертится';if(dnPlay)say('dn_play')};
+dnb.onclick=()=>{dn=!dn;dnPlay=false;dpl.textContent='▶ Земля вертится';dnp.style.display=dn?'block':'none';sunEl.style.display=meEl.style.display=dn?'block':'none';dnb.textContent=dn?'🌍 Обычный глобус':'☀ День и ночь';
+ if(dn){game=null;stars();sel=0;row.innerHTML='';dnT=Date.now();lon0=ME[1];lat0=Math.max(-40,ME[0]-15);vlon=0;idle=performance.now()+1e9;dnSync();nm.textContent='День и ночь';fk.textContent='Солнце освещает половину Земли – там день. Земля вертится – день сменяет ночь.';bub.classList.remove('big');bub.textContent=isDay(dnT)?'Сейчас у тебя день!':'Сейчас у тебя ночь!';
+  say('dn_intro');au.onended=()=>{au.onended=au0;say(isDay(dnT)?'dn_den':'dn_noch')}}
+ else{idle=0;vlon=-4;nm.textContent='6 материков и 4 океана';fk.textContent='Нажми на глобус – Пятёркин расскажет, что там.';bub.textContent='Крути глобус пальцем!'}};
 // QR со страницы атласа (?p=05): первая кнопка – голос этой страницы, вторая – про глобус
 const PG=(new URLSearchParams(location.search).get('p')||'').replace(/\D/g,'').padStart(2,'0');
 const bs=document.getElementById('bs'),bi=document.getElementById('bi'),T0=PG!='00'?'▶ Слушать страницу '+(+PG):'▶ Слушать Пятёркина';bs.textContent=T0;
@@ -155,7 +183,7 @@ if(PG=='00')bi.style.display='none';
 function sayU(u,btn,t){if(!au.paused&&au.src.endsWith('/'+u.split('/').pop())){au.pause();btn.textContent=t;return}au.src=u;au.play().catch(()=>{});[bs,bi].forEach(x=>x.textContent=x==bs?T0:'▶ Как играть с глобусом');btn.textContent='⏸ Пауза'}
 bs.onclick=()=>PG!='00'?sayU('../audio/'+PG+'.mp3',bs,T0):sayU('a/intro.mp3',bs,T0);
 bi.onclick=()=>sayU('a/intro.mp3',bi,'▶ Как играть с глобусом');
-au.onended=()=>{bs.textContent=T0;bi.textContent='▶ Как играть с глобусом'};
+function au0(){bs.textContent=T0;bi.textContent='▶ Как играть с глобусом'}au.onended=au0;
 </script>
 </body>
 </html>
