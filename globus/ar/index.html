@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Пятёркин: оживи страницу «Глобус»</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","mindar-image-three":"https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"}}</script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Arial,sans-serif;background:linear-gradient(#0b1d4d,#1b3d8f);color:#fff;text-align:center}
+#ar{position:fixed;inset:0}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;z-index:10;background:linear-gradient(#0b1d4d,#1b3d8f)}
+#start h1{margin:0;font-size:26px;letter-spacing:1px}
+#start img{width:170px;border-radius:18px;background:#fff}
+.bub{background:#fff;color:#1b3d8f;border-radius:16px;padding:10px 14px;font-weight:bold;font-size:16px;max-width:320px}
+button,a.b{font-size:18px;font-weight:bold;border:0;border-radius:26px;padding:12px 20px;background:#ffd23f;color:#1b3d8f;text-decoration:none;display:inline-block}
+.w{background:#fff}
+#hud{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px;display:none;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#hud *{pointer-events:auto}
+#hint{background:rgba(255,255,255,.95);color:#1b3d8f;border-radius:16px;padding:8px 14px;font-weight:bold;font-size:17px;max-width:340px}
+#hint.big{color:#c62828;font-size:20px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.row button,.row a.b{font-size:15px;padding:9px 14px}
+#err{color:#ffe680;font-size:15px;max-width:320px}
+.sm{font-size:10px;opacity:.6}
+</style>
+</head>
+<body>
+<div id="start">
+ <h1>ОЖИВИ ГЛОБУС!</h1>
+ <img src="../s/a03_kot_globus.webp" alt="">
+ <div class="bub">Открой атлас на странице 5 «Глобус – модель Земли». Нажми кнопку и наведи телефон на глобусы – они оживут, и на них появятся звери!</div>
+ <button id="go">📷 Оживить страницу</button>
+ <div class="row"><a class="b w" href="../?p=05">🌍 Живой глобус</a><button class="w" id="p5">▶ Слушать страницу 5</button></div>
+ <div id="err"></div>
+ <div class="sm">Карточки от Вадима</div>
+</div>
+<div id="ar"></div>
+<div id="hud">
+ <div id="hint">Наведи телефон на глобусы на странице 5</div>
+ <div class="row"><a class="b w" href="../?p=05">🌍 Живой глобус</a><button class="w" id="p5b">▶ Слушать страницу</button></div>
+</div>
+<audio id="au" preload="auto"></audio>
+<script type="module">
+import * as THREE from 'three';
+import {MindARThree} from 'mindar-image-three';
+const au=document.getElementById('au'),hint=document.getElementById('hint'),err=document.getElementById('err');
+function say(u){au.src=u;au.currentTime=0;au.play().catch(()=>{})}
+document.getElementById('p5').onclick=()=>say('../../audio/05.mp3');document.getElementById('p5b').onclick=()=>say('../../audio/05.mp3');
+const NM={1:'Евразия',2:'Африка',3:'Северная Америка',4:'Южная Америка',5:'Австралия',6:'Антарктида'};
+const ST=[['a07_medved',1,98,62],['atl_tigr',1,133,47],['a06_gimalai',1,84,29],['om_kreml',1,37,56],['a21_zhiraf',2,37,-8],['a25_lev',2,23,-21],['a20_slon',2,22,-1],['a18_piramidy',2,30,28],
+ ['a09_grizli',3,-125,59],['om_m_bizon',3,-100,41],['a12_kanyon',3,-115,33],['a10_enot',3,-81,37],['a13_amazonka',4,-57,-2],['atl_yaguar_k',4,-47,-12],['a14_tukan',4,-77,5],['atl_lamy',4,-71,-19],
+ ['a26_kenguru',5,128,-28],['a27_koala',5,148,-28],['om_m_pingvin',6,45,-74]];
+// глобусы на странице 5: центр и радиус в долях ширины карточки (ширина = 1, начало – центр картинки, y вверх); lon0 – меридиан в центре рисунка
+const PH=1.4429,GL=[{x:.2724,y:.4834,lon0:-76},{x:.7338,y:.4834,lon0:62}],R=.4429/2*.992;
+const D=Math.PI/180;
+function dir(lo,la){return new THREE.Vector3(Math.cos(la*D)*Math.cos(lo*D),Math.sin(la*D),-Math.cos(la*D)*Math.sin(lo*D))}
+let started=false;
+document.getElementById('go').onclick=async()=>{
+ if(started)return;started=true;say('../a/ar0.mp3');
+ const m=new MindARThree({container:document.getElementById('ar'),imageTargetSrc:'p05.mind',uiScanning:'no',uiLoading:'no',filterMinCF:0.0001,filterBeta:0.001});
+ const {renderer,scene,camera}=m;renderer.outputColorSpace=THREE.SRGBColorSpace;
+ const anchor=m.addAnchor(0);const tex=new THREE.TextureLoader().load('../i/zemlya.jpg');tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+ const tl=new THREE.TextureLoader(),sprites=[],earths=[];
+ GL.forEach(g=>{const grp=new THREE.Group();grp.position.set(g.x-.5,PH/2-g.y,.02);anchor.group.add(grp);
+  const e=new THREE.Mesh(new THREE.SphereGeometry(R,64,48),new THREE.MeshBasicMaterial({map:tex}));e.userData.b0=-(90+g.lon0)*D;e.rotation.y=e.userData.b0;grp.add(e);earths.push(e);
+  ST.forEach(([f,k,lo,la],i)=>{const t=tl.load('../s/'+f+'.webp',tt=>{const a=tt.image.height/tt.image.width;s.userData.a=a});t.colorSpace=THREE.SRGBColorSpace;
+   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));s.position.copy(dir(lo,la).multiplyScalar(R*1.12));s.center.set(.5,.15);s.userData={k,a:1,d:i*.12};s.scale.set(0,0,1);e.add(s);sprites.push(s)})});
+ let found=0,t0=0,first=true;
+ anchor.onTargetFound=()=>{found=1;t0=performance.now();hint.classList.add('big');hint.textContent='Глобус ожил! Нажми на зверя!';if(first){first=false;say('../a/ar1.mp3')}};
+ anchor.onTargetLost=()=>{found=0;hint.classList.remove('big');hint.textContent='Наведи телефон на глобусы на странице 5'};
+ const ray=new THREE.Raycaster(),v=new THREE.Vector2();
+ document.getElementById('ar').addEventListener('pointerdown',ev=>{if(!found)return;const r=renderer.domElement.getBoundingClientRect();v.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(v,camera);
+  const h=ray.intersectObjects([...earths,...sprites],false).find(x=>x.object.isSprite);if(!h)return;const k=h.object.userData.k;hint.textContent=NM[k]+'!';say('../a/m'+k+'.mp3');h.object.userData.hit=performance.now()});
+ try{await m.start()}catch(e){started=false;err.textContent='Камера не включилась. Разреши доступ к камере в настройках браузера и обнови страницу.';return}
+ document.getElementById('start').style.display='none';document.getElementById('hud').style.display='flex';
+ renderer.setAnimationLoop(now=>{const t=now/1000,ta=(now-t0)/1000;
+  earths.forEach(e=>e.rotation.y=e.userData.b0+.4*Math.sin(t*.5));
+  sprites.forEach(s=>{const u=s.userData,p=Math.max(0,Math.min(1,(ta-u.d)/.45)),bo=found?(p<1?Math.sin(p*Math.PI*.5)*(1+.35*Math.sin(p*Math.PI)):1):0,
+   hit=u.hit?Math.max(0,1-(now-u.hit)/600):0,k=bo*(1+.05*Math.sin(t*3+u.d*9)+.35*hit),w=.075*k;s.scale.set(w,w*(u.a||1),1)});
+  renderer.render(scene,camera)});
+};
+</script>
+</body>
+</html>
