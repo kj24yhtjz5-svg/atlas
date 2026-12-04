@@ -33,6 +33,10 @@ header b{font-size:20px;flex:1}header button{font-size:18px;background:#fff3;col
 .nav{font-size:28px;width:56px;height:56px;border-radius:50%;border:0;background:#2152b5;color:#fff;flex:none}
 .nav:disabled{opacity:.3}
 .pn{text-align:center;font-weight:700;color:#2152b5;margin:8px 0 4px;font-size:18px}
+#pl3{display:none;margin-top:14px;background:#0b1440;border-radius:16px;padding:10px}#pl3.on{display:block}#pl3 h3{color:#ffd65a;margin:4px 6px 8px;font-size:19px}
+model-viewer{width:100%;height:340px;background:radial-gradient(#22306a,#0b1440);border-radius:12px;--poster-color:transparent}
+.pb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pb button{font-size:15px;border:0;border-radius:10px;padding:8px 10px;background:#fff2;color:#fff;font-weight:600}.pb button.on{background:#ffd65a;color:#0b1440}
+.fk{color:#fff;font-size:17px;font-weight:600;margin:8px 4px 2px;min-height:22px}
 .load{padding:40px;text-align:center;color:#2152b5;font-weight:700}
 </style></head><body>
 <div id="lock" class="scr on">
@@ -50,11 +54,13 @@ header b{font-size:20px;flex:1}header button{font-size:18px;background:#fff3;col
 </div>
 <div id="book" class="scr">
   <header><button id="back">‹ Книжки</button><b id="bt"></b></header>
-  <div class="pg"><div class="pn" id="pn"></div><img id="pimg" alt=""></div>
+  <div class="pg"><div class="pn" id="pn"></div><img id="pimg" alt=""><div id="pl3"><h3>🪐 Покрути планету пальцем!</h3><model-viewer id="mv" camera-controls auto-rotate rotation-per-second="25deg" touch-action="pan-y" exposure="1.1" shadow-intensity="0"></model-viewer><div class="fk" id="fk"></div><div class="pb" id="pb"></div></div></div>
   <div class="bar"><button class="nav" id="prev">‹</button><video id="bv" muted loop playsinline></video><button class="btn play" id="play">▶ Слушать</button><button class="nav" id="next">›</button></div>
   <audio id="au"></audio>
 </div>
+<script type="module" src="model-viewer.min.js"></script>
 <script>
+const PL=[['sun','Солнце','Звезда – огромный раскалённый шар. Светит само!'],['mercury','1 Меркурий','Самая маленькая планета, ближе всех к Солнцу'],['venus','2 Венера','Чуть меньше Земли'],['earth','3 Земля','Наш дом! Третья от Солнца'],['mars','4 Марс','Красноватая планета'],['jupiter','5 Юпитер','Самая большая планета!'],['saturn','6 Сатурн','Планета с широким кольцом'],['uranus','7 Уран','Крупнее Нептуна'],['neptune','8 Нептун','Дальше всех от Солнца']];
 const $=id=>document.getElementById(id);let KEY=null,BOOKS=null,cur=null,idx=0;const urls={};
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
 async function derive(pw){const c=await (await fetch('config.json',{cache:'no-store'})).json();
@@ -70,7 +76,10 @@ async function page(i){idx=i;const p=cur.pages[i];stop();$('pn').textContent=`с
  $('prev').disabled=i===0;$('next').disabled=i===cur.pages.length-1;
  $('pimg').src=await blobUrl(p.img,'image/jpeg');$('bv').src=await blobUrl(p.video,'video/mp4');$('bv').pause();$('bv').currentTime=0;
  $('au').src=await blobUrl(p.audio,'audio/mpeg');scrollTo(0,0);
+ $('pl3').classList.toggle('on',p.extra==='planets');if(p.extra==='planets')planets();
  const n=cur.pages[i+1];if(n){blobUrl(n.img,'image/jpeg');blobUrl(n.audio,'audio/mpeg')}}
+async function plShow(i){$('fk').textContent=PL[i][2];[...$('pb').children].forEach((b,k)=>b.className=k==i?'on':'');$('mv').src=await blobUrl('d/pl_'+PL[i][0]+'.bin','model/gltf-binary')}
+function planets(){if(!$('pb').children.length)PL.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[1];b.onclick=()=>plShow(i);$('pb').append(b)});plShow(0)}
 function stop(){$('au').pause();$('bv').pause();$('play').classList.remove('on');$('play').textContent='▶ Слушать'}
 $('play').onclick=()=>{if($('au').paused){$('au').play();$('bv').play();$('play').classList.add('on');$('play').textContent='❚❚ Пауза'}else stop()};
 $('au').onended=stop;
