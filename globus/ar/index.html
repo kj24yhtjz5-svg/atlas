@@ -38,12 +38,13 @@ button,a.b{font-size:18px;font-weight:bold;border:0;border-radius:26px;padding:1
 <div id="ar"></div>
 <div id="hud">
  <div id="hint">Наведи телефон на глобусы на странице 5</div>
- <div class="row"><a class="b w" href="../?p=05">🌍 Живой глобус</a><button class="w" id="p5b">▶ Слушать страницу</button></div>
+ <div class="row"><a class="b w" href="../?p=05">🌍 Живой глобус</a><button class="w" id="p5b">▶ Слушать страницу</button><a class="b w" href="../../pasport/">📘 Паспорт</a></div>
 </div>
 <audio id="au" preload="auto"></audio>
 <script type="module">
 import * as THREE from 'three';
 import {MindARThree} from 'mindar-image-three';
+import {stamp,popStamp} from '../../pass.js';
 const au=document.getElementById('au'),hint=document.getElementById('hint'),err=document.getElementById('err');
 function say(u){au.src=u;au.currentTime=0;au.play().catch(()=>{})}
 document.getElementById('p5').onclick=()=>say('../../audio/05.mp3');document.getElementById('p5b').onclick=()=>say('../../audio/05.mp3');
@@ -67,7 +68,7 @@ document.getElementById('go').onclick=async()=>{
   ST.forEach(([f,k,lo,la],i)=>{const t=tl.load('../s/'+f+'.webp',tt=>{const a=tt.image.height/tt.image.width;s.userData.a=a});t.colorSpace=THREE.SRGBColorSpace;
    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));s.position.copy(dir(lo,la).multiplyScalar(R*1.12));s.center.set(.5,.15);s.userData={k,a:1,d:i*.12};s.scale.set(0,0,1);e.add(s);sprites.push(s)})});
  let found=0,t0=0,first=true;
- anchor.onTargetFound=()=>{found=1;t0=performance.now();hint.classList.add('big');hint.textContent='Глобус ожил! Нажми на зверя!';if(first){first=false;say('../a/ar1.mp3')}};
+ anchor.onTargetFound=()=>{found=1;t0=performance.now();hint.classList.add('big');hint.textContent='Глобус ожил! Нажми на зверя!';if(first){first=false;say('../a/ar1.mp3')}if(stamp('05'))setTimeout(()=>popStamp('05','Глобус – модель Земли','../../pasport/i/05.webp','../../'),2500)};
  anchor.onTargetLost=()=>{found=0;hint.classList.remove('big');hint.textContent='Наведи телефон на глобусы на странице 5'};
  const ray=new THREE.Raycaster(),v=new THREE.Vector2();
  document.getElementById('ar').addEventListener('pointerdown',ev=>{if(!found)return;const r=renderer.domElement.getBoundingClientRect();v.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(v,camera);

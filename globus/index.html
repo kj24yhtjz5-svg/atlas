@@ -47,6 +47,7 @@ h1{margin:8px 0 0;font-size:22px;letter-spacing:1px}
  <button id="bs">▶ Слушать Пятёркина</button>
  <button id="bi">▶ Как играть с глобусом</button>
  <button id="bg" class="g">🎮 Игра: найди материк</button>
+ <a href="../pasport/"><button>📘 Мой паспорт</button></a>
 </div>
 <audio id="au" preload="auto"></audio>
 <div class="sm">Карточки от Вадима · карта: Natural Earth</div>
@@ -139,7 +140,7 @@ function show(k){sel=(k==7)?0:k;tg=0;nm.textContent=N[k][0];fk.textContent=FK[k]
 const ACC={1:'Евразию',2:'Африку',3:'Северную Америку',4:'Южную Америку',5:'Австралию',6:'Антарктиду'};
 const sc=document.getElementById('score'),bg=document.getElementById('bg');
 function stars(){sc.textContent=game?('⭐'.repeat(game.ok)+'☆'.repeat(6-game.ok)):''}
-function next(){if(!game.q.length){bub.textContent='Ура! Все 6 материков!';say('fin');nm.textContent='Ты настоящий путешественник!';fk.textContent='';bg.textContent='🎮 Играть ещё раз';game=null;setTimeout(stars,4000);return}
+function next(){if(!game.q.length){bub.textContent='Ура! Все 6 материков!';say('fin');import('../pass.js').then(m=>{m.stamp('05',true);setTimeout(()=>m.popStamp('05','Глобус – модель Земли','../pasport/i/05.webp','../',true),3500)});nm.textContent='Ты настоящий путешественник!';fk.textContent='';bg.textContent='🎮 Играть ещё раз';game=null;setTimeout(stars,4000);return}
  game.t=game.q.shift();sel=0;bub.classList.add('big');bub.textContent='Найди '+ACC[game.t]+'!';nm.textContent='Игра: найди материк';fk.textContent='Покрути глобус и нажми на '+ACC[game.t]+'.';row.innerHTML='';say('g'+game.t)}
 function guess(k){if(game.busy)return;if(k==game.t){game.ok++;stars();sel=k;tg=1;bub.textContent='Верно! Молодец!';say('da');game.busy=1;setTimeout(()=>{game.busy=0;tg=0;next()},2200)}
  else{bub.textContent=(k==7?'Это остров':'Это '+N[k][0])+'. Ищи '+ACC[game.t]+'!';say('net')}}

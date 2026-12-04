@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Паспорт путешественника</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(#0b1d4d,#1b3d8f);color:#fff;text-align:center;padding:14px 10px 24px}
+.pp{max-width:520px;margin:0 auto;background:#fdf6e3;color:#1b3d8f;border-radius:18px;padding:14px 10px;box-shadow:0 8px 30px rgba(0,0,0,.4);border:3px solid #c62828}
+h1{margin:4px 0 2px;font-size:22px;color:#c62828;letter-spacing:1px}
+.top{display:flex;align-items:center;gap:10px;justify-content:center}
+.top img{height:96px}
+#cnt{font-size:18px;font-weight:bold}
+#bar{height:12px;border-radius:6px;background:#e3d9bd;overflow:hidden;margin:6px 10px}#bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff7b2c)}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;line-height:1.15;font-size:11px;font-weight:bold;margin:4px 0 8px}
+.lv span{opacity:.35}.lv span.on{opacity:1;color:#c62828}
+.g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.s{position:relative;aspect-ratio:1;border-radius:50%;border:2px dashed #c9bd9a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:#b0a27c;font-size:10px;font-weight:bold;padding:4px}
+.s b{font-size:18px}
+.s.on{border:4px double #c62828;color:#c62828;background:#fff;transform:rotate(var(--r))}
+.s img{height:58%;max-width:80%;object-fit:contain}
+.s .st{position:absolute;top:-6px;right:-4px;font-size:16px}
+.s .tt{line-height:1.05;max-height:2.2em;overflow:hidden;font-size:8.5px;max-width:92%}
+button{font-size:17px;font-weight:bold;border:0;border-radius:26px;padding:12px 20px;background:#ffd23f;color:#1b3d8f;margin:10px 4px 0}
+button.off{background:#ddd;color:#888}
+.bub{font-size:14px;font-weight:bold;margin:8px 6px 0}
+#dip{display:none;max-width:560px;margin:0 auto;background:#fff;color:#1b3d8f;border:10px double #c62828;border-radius:10px;padding:18px}
+#dip h2{font-size:34px;color:#c62828;margin:6px 0;letter-spacing:2px}
+#dip .yg{font-size:26px;font-weight:bold}
+#dip input{font-size:24px;font-weight:bold;text-align:center;border:0;border-bottom:2px solid #1b3d8f;width:90%;color:#1b3d8f;font-family:inherit}
+#dip img{height:170px}
+.sm{font-size:10px;opacity:.6;margin-top:10px}
+@media print{body{background:#fff}.pp,.np{display:none!important}#dip{display:block!important}}
+</style>
+</head>
+<body>
+<div class="pp" id="pp">
+ <div class="top"><img src="../ozhivi/s/atl_kot_pokaz.webp" alt=""><div><h1>ПАСПОРТ<br>ПУТЕШЕСТВЕННИКА</h1><div id="cnt"></div></div></div>
+ <div id="bar"><i></i></div>
+ <div class="lv"><span data-n="8">🥉<br>Новичок</span><span data-n="16">🥈<br>Путешест­венник</span><span data-n="24">🥇<br>Исследо­ватель</span><span data-n="32">🎓<br>Юный географ</span></div>
+ <div class="g" id="g"></div>
+ <div class="bub">Как получить печать: наведи камеру на QR-код на странице атласа и дослушай Пятёркина. ⭐ – за игру на странице.</div>
+ <button id="zv">▶ Пятёркин расскажет</button><button id="db" class="off">🎓 Мой диплом</button>
+</div>
+<div id="dip">
+ <div style="font-size:14px;letter-spacing:2px">АТЛАС «ОКРУЖАЮЩИЙ МИР» · 2 КЛАСС</div>
+ <h2>ДИПЛОМ</h2>
+ <div>вручается</div>
+ <input id="nm" placeholder="впиши своё имя" maxlength="40">
+ <div style="margin:8px 0">за путешествие по всему атласу:<br>собраны все 32 печати</div>
+ <div class="yg">ЮНЫЙ ГЕОГРАФ</div>
+ <img src="../ozhivi/s/atl_kot_pokaz.webp" alt="">
+ <div id="dt" style="font-size:14px"></div>
+ <div style="font-size:13px;margin-top:4px">Твой друг Пятёркин</div>
+ <div class="np"><button id="pr">🖨 Распечатать</button><button id="bk">↩ К паспорту</button></div>
+ <div class="sm">Карточки от Вадима</div>
+</div>
+<div class="sm np" id="smo">Карточки от Вадима</div>
+<audio id="au"></audio>
+<script type="module">
+import {load} from '../pass.js';
+const L=await (await fetch('list.json')).json(),P=load(),$=id=>document.getElementById(id),au=$('au');
+const n=Object.keys(P.st).length;$('cnt').textContent='Печатей: '+n+' из 32';$('bar').firstChild.style.width=(n/32*100)+'%';
+document.querySelectorAll('.lv span').forEach(s=>s.classList.toggle('on',n>=+s.dataset.n));
+for(let i=1;i<=32;i++){const k=String(i).padStart(2,'0'),on=!!P.st[k],a=document.createElement('a');a.href='../str/?p='+k;a.className='s'+(on?' on':'');a.style.setProperty('--r',((i*37)%21-10)+'deg');
+ a.innerHTML=on?`<img src="i/${k}.webp" alt=""><div class="tt">${L.sh[k]}</div>${P.gm[k]?'<span class="st">⭐</span>':''}`:`<b>${i}</b><div class="tt">${L.sh[k]}</div>`;$('g').appendChild(a)}
+$('zv').onclick=()=>{au.src='a/pas.mp3';au.play().catch(()=>{})};
+const nm=$('nm');nm.value=localStorage.atlas_name||'';nm.oninput=()=>localStorage.atlas_name=nm.value;
+$('dt').textContent=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+const full=n>=32;if(full)$('db').classList.remove('off');
+$('db').onclick=()=>{if(!full){au.src='a/pas.mp3';au.play().catch(()=>{});$('db').textContent='🎓 Ещё '+(32-n)+' печат'+((32-n)%10==1&&(32-n)!=11?'ь':((32-n)%10>=2&&(32-n)%10<=4&&((32-n)<12||(32-n)>14))?'и':'ей');return}
+ $("pp").style.display="none";$("smo").style.display="none";$("dip").style.display="block";au.src='a/dip.mp3';au.play().catch(()=>{})};
+$('pr').onclick=()=>print();$("bk").onclick=()=>{$("smo").style.display="";$("dip").style.display="none";$('pp').style.display='block'};
+</script>
+</body>
+</html>

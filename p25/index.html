@@ -20,7 +20,7 @@ model-viewer{width:100%;height:52vh;background:radial-gradient(#2a4fa8,#0b1d4d)}
 <h1>СОЛНЦЕ И ПЛАНЕТЫ</h1>
 <div class="top"><video src="https://masterpiecer-videos.s3.yandex.net/c83aa61fefd711f18b17c2dd48bf3dc3.mp4" poster="kot.png" autoplay muted loop playsinline></video><div class="bub">Крути планету пальцем! А зелёная кнопка поставит её к тебе на стол!</div></div>
 <button id="zvuk">▶ Слушать Пятёркина</button>
-<audio id="au" src="p25/p25.mp3"></audio>
+<audio id="au" src="p25.mp3"></audio>
 <model-viewer id="mv" src="m/sun.glb" camera-controls auto-rotate rotation-per-second="20deg" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" shadow-intensity="0" exposure="1.1" touch-action="pan-y" alt="3D">
 <button slot="ar-button" class="ar">📱 Поставить на стол</button></model-viewer>
 <div id="fakt"></div>
@@ -44,4 +44,5 @@ show(0);
 const au=document.getElementById('au'),zb=document.getElementById('zvuk');
 zb.onclick=()=>{if(au.paused){au.play();zb.textContent='⏸ Пауза'}else{au.pause();zb.textContent='▶ Слушать Пятёркина'}};
 au.onended=()=>zb.textContent='▶ Слушать Пятёркина';
-</script></body></html>
+</script>
+<script type="module">import {stamp,popStamp} from '../pass.js';setTimeout(()=>{if(stamp('25'))popStamp('25','Планеты','../pasport/i/25.webp','../')},15000)</script></body></html>
