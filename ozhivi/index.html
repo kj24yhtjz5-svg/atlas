@@ -31,14 +31,14 @@ button.w{background:#fff}
  <img id="kot" src="" alt="">
  <div class="bub" id="txt"></div>
  <button id="go">📷 Оживить страницу</button>
- <div class="row"><button class="w" id="pg1">▶ Слушать страницу</button></div>
+ <div class="row"><button class="w" id="pg1">▶ Слушать страницу</button><button class="w" id="d3a">🔄 Крутить в 3D</button></div>
  <div id="err"></div>
  <div class="sm">Карточки от Вадима</div>
 </div>
 <div id="ar"></div>
 <div id="hud">
  <div id="hint">Наведи телефон на страницу</div>
- <div class="row"><button class="w" id="pg2">▶ Слушать страницу</button></div>
+ <div class="row"><button class="w" id="pg2">▶ Слушать страницу</button><button class="w" id="d3b">🔄 Крутить в 3D</button></div>
 </div>
 <audio id="au" preload="auto"></audio>
 <script type="module">
@@ -51,6 +51,7 @@ $('ttl').textContent='ОЖИВИ: '+C.title;$('txt').textContent=C.start;const k
 const H0='Наведи телефон на страницу '+(+N);hint.textContent=H0;
 function say(u){au.src=u;au.currentTime=0;au.play().catch(()=>{})}
 $('pg1').onclick=$('pg2').onclick=()=>say(C.page);
+$('d3a').onclick=$('d3b').onclick=()=>location.href='3d.html?p='+N;
 let started=false;
 $('go').onclick=async()=>{
  if(started)return;started=true;au.src=C.hello;au.play().then(()=>{au.pause();au.currentTime=0}).catch(()=>{});   // разблокировать звук на iPhone

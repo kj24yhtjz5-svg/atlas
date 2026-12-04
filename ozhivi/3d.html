@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пятёркин: крути в 3D</title>
+<script type="module" src="../p25/model-viewer.min.js"></script>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(#0b1d4d,#1b3d8f);color:#fff;text-align:center}
+h1{margin:10px 0 0;font-size:22px;letter-spacing:1px}
+.bub{background:#fff;color:#1b3d8f;border-radius:16px;padding:8px 12px;font-weight:bold;font-size:15px;max-width:300px;margin:6px auto}
+model-viewer{width:100%;height:52vh;background:radial-gradient(#3a64c0,#0b1d4d)}
+#nm{font-size:22px;font-weight:bold;color:#ffe680;margin-top:6px}
+#fk{font-size:16px;font-weight:bold;min-height:40px;padding:4px 12px}
+.pl{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:4px 8px 10px}
+.pl button{font-size:14px;font-weight:bold;border:0;border-radius:20px;padding:6px 10px 6px 6px;background:#ffd23f;color:#1b3d8f;display:flex;align-items:center;gap:5px}
+.pl button img{height:30px;width:30px;object-fit:contain}
+.pl button.on{background:#ff7b2c;color:#fff}
+.ar{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:16px;font-weight:bold;border:0;border-radius:24px;padding:10px 18px;background:#2ec27e;color:#fff}
+.b{font-size:16px;font-weight:bold;border:0;border-radius:24px;padding:9px 16px;background:#fff;color:#1b3d8f;margin:4px;text-decoration:none;display:inline-block}
+.sm{font-size:10px;opacity:.6;padding:6px}
+</style>
+</head>
+<body>
+<h1 id="ttl">КРУТИ В 3D</h1>
+<div class="bub">Крути картинку пальцем! Нажимай на кнопки внизу. А зелёная кнопка поставит её к тебе на стол!</div>
+<model-viewer id="mv" camera-controls auto-rotate rotation-per-second="25deg" camera-orbit="0deg 80deg auto" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" shadow-intensity="1" exposure="1.05" touch-action="pan-y" alt="3D">
+ <button slot="ar-button" class="ar">📱 Поставить на стол</button>
+</model-viewer>
+<div id="nm"></div>
+<div id="fk"></div>
+<div class="pl" id="pl"></div>
+<button class="b" id="zv">▶ Пятёркин расскажет</button><a class="b" id="back" href="#">📷 Оживить страницу</a>
+<audio id="au"></audio>
+<div class="sm">Карточки от Вадима</div>
+<script type="module">
+const N=(new URLSearchParams(location.search).get('p')||'08').replace(/\D/g,'').padStart(2,'0');
+const C=await (await fetch('p'+N+'.json')).json();
+document.getElementById('ttl').textContent=C.title+' – КРУТИ В 3D';document.getElementById('back').href='./?p='+N;
+const mv=document.getElementById('mv'),pl=document.getElementById('pl'),au=document.getElementById('au'),nm=document.getElementById('nm'),fk=document.getElementById('fk'),zv=document.getElementById('zv');
+let cur=0;
+function show(i,talk){cur=i;const it=C.items[i];mv.src='m/'+it.f.split('/').pop().replace('.webp','.glb');nm.textContent=it.name;fk.textContent=it.fact||'';
+ [...pl.children].forEach((b,k)=>b.className=k==i?'on':'');if(talk){au.src=it.say;au.play().catch(()=>{})}}
+C.items.forEach((it,i)=>{const b=document.createElement('button');b.innerHTML=`<img src="${it.f}" alt="">${it.name}`;b.onclick=()=>show(i,true);pl.appendChild(b)});
+zv.onclick=()=>{au.src=C.items[cur].say;au.play().catch(()=>{})};
+show(0,false);
+</script>
+</body>
+</html>
