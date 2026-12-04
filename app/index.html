@@ -85,7 +85,7 @@ model-viewer{width:100%;height:340px;background:radial-gradient(#22306a,#0b1440)
 <script type="module" src="model-viewer.min.js"></script>
 <script>
 const PL=[['sun','Солнце','Звезда – огромный раскалённый шар. Светит само!'],['mercury','1 Меркурий','Самая маленькая планета, ближе всех к Солнцу'],['venus','2 Венера','Чуть меньше Земли'],['earth','3 Земля','Наш дом! Третья от Солнца'],['mars','4 Марс','Красноватая планета'],['jupiter','5 Юпитер','Самая большая планета!'],['saturn','6 Сатурн','Планета с широким кольцом'],['uranus','7 Уран','Крупнее Нептуна'],['neptune','8 Нептун','Дальше всех от Солнца']];
-const VER='20';
+const VER='21';
 const $=id=>document.getElementById(id);let KEY=null,BOOKS=null,cur=null,idx=0;const urls={};
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
 async function derive(pw){const c=await (await fetch('config.json',{cache:'no-store'})).json();
@@ -100,7 +100,6 @@ function grid(g){G=g;$('grid').innerHTML='';scrollTo(0,0);const b3=BOOKS.filter(
  if(g==3){const d=document.createElement('div');d.className='card up';d.innerHTML='<div>← Назад<small>к книгам 2 класса</small></div>';d.onclick=()=>grid(2);$('grid').append(d)}
  for(const b of BOOKS.filter(b=>(b.grade==3)==(g==3)))tile(b.title,b.sub,b.cover,()=>openBook(b,0));
  if(g==2){const d=document.createElement('div');d.className='card dztile';d.innerHTML='<img src="icon512.png"><div>Пятёркин объясняет ДЗ<small>Как решать задания учебника</small></div>';d.onclick=openDZ;$('grid').prepend(d)}
- if(g==2){const w=document.createElement('div');w.className='card dztile';w.innerHTML='<img src="../globus/s/a03_kot_globus.webp"><div>🌍 Чудеса атласа<small>глобус, небо, компас, рентген, паспорт</small></div>';w.onclick=()=>location.href='../';$('grid').prepend(w)}
  if(g==2&&b3.length)tile('3 класс',b3.length+' книги – папка',b3[0].cover,()=>grid(3),'📁 3 класс')}
 async function openBook(b,i){cur=b;$('bt').textContent=b.title;show('book');await page(i)}
 let TOK=0;
