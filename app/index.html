@@ -43,6 +43,18 @@ model-viewer{width:100%;height:340px;background:radial-gradient(#22306a,#0b1440)
 .say{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#2152b5;color:#fff;border-radius:16px;padding:12px 18px;font-size:22px;font-weight:700;z-index:9;display:none;text-align:center;box-shadow:0 6px 20px #0004;max-width:92vw}
 .say small{display:block;font-size:18px;font-weight:600;color:#ffd65a;margin-top:4px}
 .tip{text-align:center;color:#2152b5;font-weight:600;margin:6px 0}
+.dzt{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 0}.dzt button,.dzp button{border:0;border-radius:12px;padding:9px 13px;font-size:16px;font-weight:700;background:#fff;color:#1d2b4f;box-shadow:0 2px 6px #0001}.dzt button.on,.dzp button.on{background:#f5a623;color:#fff}
+.dzp{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px}.dzp button{min-width:52px}
+.z{background:#fff;margin:10px 14px;border-radius:16px;padding:12px 14px;box-shadow:0 3px 10px #0001}
+.z h2{margin:0 0 10px;font-size:19px}.z h2 b{background:#2152b5;color:#fff;border-radius:50%;display:inline-block;min-width:32px;height:32px;line-height:32px;text-align:center;margin-right:8px;padding:0 4px}
+.zb{display:flex;gap:8px;flex-wrap:wrap}.zb button{border:0;border-radius:12px;padding:11px 14px;font-size:16px;font-weight:700}
+.ze{background:#2fa84f;color:#fff}.zh{background:#ffe08a;color:#6b4a00}.zc{background:#e4e8f0;color:#7a8499}.zc.open{background:#2152b5;color:#fff}
+.zhint{display:none;margin-top:10px;background:#fff7d6;border-radius:10px;padding:10px;font-size:16px}
+.zans{display:none;margin-top:10px;background:#e8f7ec;border-radius:10px;padding:10px;font:700 18px/1.5 Arial;white-space:pre-line}
+.zl{margin-top:8px;font-size:14px;color:#7a8499}
+.dzkot{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;object-fit:cover;background:#fff;border:3px solid #2152b5;box-shadow:0 4px 14px #0003}
+.jr{margin:10px 14px 120px;background:#fff;border-radius:16px;padding:12px 14px;font-size:14px;color:#556}
+.dztile img{object-fit:contain;background:#2152b5}
 .load{padding:40px;text-align:center;color:#2152b5;font-weight:700}
 </style></head><body>
 <div id="lock" class="scr on">
@@ -64,10 +76,16 @@ model-viewer{width:100%;height:340px;background:radial-gradient(#22306a,#0b1440)
   <div class="bar"><button class="nav" id="prev">‹</button><video id="bv" muted loop playsinline></video><button class="btn play" id="play">▶ Слушать</button><button class="nav" id="next">›</button></div>
   <audio id="au"></audio><audio id="wa"></audio><div class="say" id="say"></div>
 </div>
+<div id="dz" class="scr">
+  <header><button id="dzback">‹ Книжки</button><b>Пятёркин объясняет</b></header>
+  <div class="dzt" id="dzt"></div><div class="dzp" id="dzp"></div><div id="dzl"></div>
+  <div class="jr"><b>Для мамы:</b> «Проверь себя» открывается только через 3 минуты после объяснения – сначала Вадим решает сам в тетради.<br><button id="jrb" style="margin-top:8px;border:0;border-radius:10px;padding:8px 12px;font-weight:700">📋 Журнал: что открывал</button><div id="jrl"></div></div>
+  <video class="dzkot" id="dzv" muted loop playsinline></video><audio id="dza"></audio>
+</div>
 <script type="module" src="model-viewer.min.js"></script>
 <script>
 const PL=[['sun','Солнце','Звезда – огромный раскалённый шар. Светит само!'],['mercury','1 Меркурий','Самая маленькая планета, ближе всех к Солнцу'],['venus','2 Венера','Чуть меньше Земли'],['earth','3 Земля','Наш дом! Третья от Солнца'],['mars','4 Марс','Красноватая планета'],['jupiter','5 Юпитер','Самая большая планета!'],['saturn','6 Сатурн','Планета с широким кольцом'],['uranus','7 Уран','Крупнее Нептуна'],['neptune','8 Нептун','Дальше всех от Солнца']];
-const VER='11';
+const VER='12';
 const $=id=>document.getElementById(id);let KEY=null,BOOKS=null,cur=null,idx=0;const urls={};
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
 async function derive(pw){const c=await (await fetch('config.json',{cache:'no-store'})).json();
@@ -81,6 +99,7 @@ function tile(title,sub,cover,fn,badge){const d=document.createElement('div');d.
 function grid(g){G=g;$('grid').innerHTML='';scrollTo(0,0);const b3=BOOKS.filter(b=>b.grade==3);
  if(g==3){const d=document.createElement('div');d.className='card up';d.innerHTML='<div>← Назад<small>к книгам 2 класса</small></div>';d.onclick=()=>grid(2);$('grid').append(d)}
  for(const b of BOOKS.filter(b=>(b.grade==3)==(g==3)))tile(b.title,b.sub,b.cover,()=>openBook(b,0));
+ if(g==2){const d=document.createElement('div');d.className='card dztile';d.innerHTML='<img src="icon512.png"><div>Пятёркин объясняет ДЗ<small>Как решать задания учебника</small></div>';d.onclick=openDZ;$('grid').prepend(d)}
  if(g==2&&b3.length)tile('3 класс',b3.length+' книги – папка',b3[0].cover,()=>grid(3),'📁 3 класс')}
 async function openBook(b,i){cur=b;$('bt').textContent=b.title;show('book');await page(i)}
 let TOK=0;
@@ -103,6 +122,29 @@ function stop(){$('au').pause();$('bv').pause();$('play').classList.remove('on')
 $('play').onclick=()=>{if($('au').paused){$('au').play();$('bv').play();$('play').classList.add('on');$('play').textContent='❚❚ Пауза'}else stop()};
 $('au').onended=stop;
 $('prev').onclick=()=>idx>0&&page(idx-1);$('next').onclick=()=>idx<cur.pages.length-1&&page(idx+1);
+
+let DZ=null,DS=0;const WAIT=180;
+async function openDZ(){if(!DZ)DZ=JSON.parse(new TextDecoder().decode(await dec('d/dz.bin'))).subjects;show('dz');$('dzv').src=await blobUrl('d/v_kniga.bin','video/mp4');
+ $('dzt').innerHTML='';DZ.forEach((sb,i)=>{const b=document.createElement('button');b.textContent=sb.title;b.onclick=()=>dzSubj(i);$('dzt').append(b)});dzSubj(+(localStorage.getItem('dzs')||0)||0)}
+function dzSubj(i){DS=i;localStorage.setItem('dzs',i);[...$('dzt').children].forEach((b,k)=>b.className=k==i?'on':'');const sb=DZ[i],ps=Object.keys(sb.pages).sort((a,b)=>parseInt(a)-parseInt(b));
+ $('dzp').innerHTML='';for(const p of ps){const b=document.createElement('button');b.textContent='с. '+p;b.onclick=()=>dzPage(p);$('dzp').append(b)}
+ const last=localStorage.getItem('dzp'+i);dzPage(ps.includes(last)?last:ps[0])}
+function dzLog(t){const j=JSON.parse(localStorage.getItem('jr')||'[]');j.unshift(new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' – '+t);localStorage.setItem('jr',JSON.stringify(j.slice(0,300)))}
+$('jrb').onclick=()=>{$('jrl').innerHTML=(JSON.parse(localStorage.getItem('jr')||'[]')).slice(0,60).join('<br>')||'Пока пусто'};
+async function dzPlay(f){const a=$('dza');a.src=await blobUrl(f,'audio/mpeg');a.play()}
+$('dza').onplay=()=>$('dzv').play();$('dza').onpause=$('dza').onended=()=>$('dzv').pause();
+function dzPage(p){localStorage.setItem('dzp'+DS,p);const sb=DZ[DS];[...$('dzp').children].forEach(b=>b.className=b.textContent=='с. '+p?'on':'');$('dzl').innerHTML='';
+ for(const z of sb.pages[p]){const d=document.createElement('div');d.className='z';const tag=`${sb.title}, с. ${p}, № ${z.n}`;
+  d.innerHTML=`<h2><b>${z.n||'•'}</b>${z.t}</h2><div class="zb"><button class="ze">▶ Объясни, как решать</button><button class="zh">💡 Подсказка</button><button class="zc" disabled>🔒 Проверь себя</button></div><div class="zl">Сначала послушай объяснение и реши сам</div><div class="zhint">${z.h}</div><div class="zans">${z.a.join('\n')}</div>`;
+  const[be,bh,bc]=d.querySelectorAll('button'),lk=d.querySelector('.zl');let t=null;const key='dzo:'+tag;
+  const open=()=>{bc.disabled=false;bc.classList.add('open');bc.textContent='✔ Проверь себя';lk.textContent='Решил? Теперь можно проверить себя!'};
+  const t0=+localStorage.getItem(key)||0;if(t0&&Date.now()-t0>WAIT*1000)open();
+  be.onclick=()=>{dzPlay(z.e);dzLog(tag+': объяснение');if(t!==null||!bc.disabled)return;let st=+localStorage.getItem(key)||Date.now();localStorage.setItem(key,st);
+   t=setInterval(()=>{const s=Math.ceil(WAIT-(Date.now()-st)/1000);if(s<=0){clearInterval(t);open()}else lk.textContent=`Реши в тетради. «Проверь себя» откроется через ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000)};
+  bh.onclick=()=>{d.querySelector('.zhint').style.display='block';dzPlay(z.hh);dzLog(tag+': подсказка')};
+  bc.onclick=()=>{d.querySelector('.zans').style.display='block';dzLog(tag+': проверил себя')};
+  $('dzl').append(d)}scrollTo(0,0)}
+$('dzback').onclick=()=>{$('dza').pause();show('lib')};
 $('back').onclick=()=>{stop();show('lib')};
 $('out').onclick=()=>{localStorage.removeItem('k');location.reload()};
 async function tryKey(){try{await openLib();return true}catch(e){return false}}
