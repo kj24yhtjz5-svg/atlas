@@ -32,6 +32,7 @@ h1{margin:8px 0 0;font-size:22px;letter-spacing:1px}
 .btns button.g{background:#ffd23f}
 #score{font-size:22px;letter-spacing:2px;min-height:26px}
 .sm{font-size:10px;opacity:.6;padding:4px 6px 12px}
+.zv{cursor:pointer}.hop{animation:hop .6s}@keyframes hop{30%{transform:translateY(-12px) scale(1.12)}60%{transform:translateY(0) scale(.96)}}
 </style>
 </head>
 <body>
@@ -60,6 +61,7 @@ const N={1:['Евразия','Самый большой материк. Здес
  13:['Индийский океан','Самый тёплый.'],14:['Северный Ледовитый океан','Самый маленький и самый холодный.'],15:['Каспийское море','На самом деле – самое большое озеро на Земле.']};
 const FK={1:'Самый большой материк. Здесь наша Россия! Живут бурый медведь и тигр, Гималаи – самые высокие горы.',2:'Самый жаркий материк. Жирафы, слоны и львы, пустыня Сахара и пирамиды.',
  3:'Бизоны, гризли и еноты. Река прорезала Большой каньон.',4:'Амазонка – самая полноводная река. Ягуары, туканы и ламы.',5:'Самый маленький материк. Только здесь живут кенгуру и коалы!',6:'Самый холодный материк, весь подо льдом. Здесь живут пингвины.'};
+const ZV={"a07_medved": "medved", "atl_tigr": "tigr", "a21_zhiraf": "zhiraf", "a25_lev": "lev", "a20_slon": "slon", "a09_grizli": "grizli", "om_m_bizon": "bizon", "a10_enot": "enot", "atl_yaguar_k": "yaguar", "a14_tukan": "tukan", "atl_lamy": "lama", "a26_kenguru": "kenguru", "a27_koala": "koala", "om_m_pingvin": "pingvin"};
 const LB=[[1,74,47],[2,18,17],[3,-98,56],[4,-62,-26],[5,136,-16],[6,0,-82],[11,-140,-12],[11,165,22],[12,-36,12],[13,76,-26],[14,0,83]];
 const ST=[['a07_medved',1,98,62,'бурый медведь'],['atl_tigr',1,133,47,'амурский тигр'],['a06_gimalai',1,84,29,'горы Гималаи'],['om_kreml',1,37,56,'Москва'],
  ['a21_zhiraf',2,37,-8,'жираф'],['a25_lev',2,23,-21,'лев'],['a20_slon',2,22,-1,'слон'],['a18_piramidy',2,30,28,'пирамиды'],
@@ -134,8 +136,9 @@ function pick(e){const b=cv.getBoundingClientRect(),r=b.width/2/RS,X=(e.clientX-
  game?guess(k):show(k)}
 function say(f){au.src='a/'+f+'.mp3';au.currentTime=0;au.play().catch(()=>{})}
 const row=document.getElementById('row'),nm=document.getElementById('nm'),fk=document.getElementById('fk');
+function zvuk(z,el){au.src='../zv/'+z+'.mp3';au.play().catch(()=>{});if(el){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}}
 function show(k){sel=(k==7)?0:k;tg=0;nm.textContent=N[k][0];fk.textContent=FK[k]||N[k][1];bub.classList.remove('big');bub.textContent=N[k][0]+'!';
- row.innerHTML=ST.filter(s=>s[1]==k).map(s=>`<div><img src="s/${s[0]}.webp" alt="">${s[4]}</div>`).join('');say(k<10?'m'+k:'o'+k)}
+ row.innerHTML=ST.filter(s=>s[1]==k).map(s=>ZV[s[0]]?`<div class="zv" onclick="zvuk('${ZV[s[0]]}',this)"><img src="s/${s[0]}.webp" alt="">🔊 ${s[4]}</div>`:`<div><img src="s/${s[0]}.webp" alt="">${s[4]}</div>`).join('');if(row.querySelector('.zv'))fk.textContent+=' 🔊 Нажми на зверя – услышишь его голос!';say(k<10?'m'+k:'o'+k)}
 // игра
 const ACC={1:'Евразию',2:'Африку',3:'Северную Америку',4:'Южную Америку',5:'Австралию',6:'Антарктиду'};
 const sc=document.getElementById('score'),bg=document.getElementById('bg');

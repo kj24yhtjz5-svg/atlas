@@ -99,7 +99,7 @@ $('go').onclick=async()=>{
  const ray=new THREE.Raycaster(),v=new THREE.Vector2();
  $('ar').addEventListener('pointerdown',ev=>{if(!found)return;const r=renderer.domElement.getBoundingClientRect();v.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(v,camera);
   if(quiz){const c=ray.intersectObject(card,false)[0];if(c){const p=anchor.group.worldToLocal(c.point.clone());qTap(p.x+.5,C.ph/2-p.y)}return}
-  const h=ray.intersectObjects(items.map(o=>o.pl),false)[0];if(!h)return;const o=items[h.object.userData.i];hint.textContent=o.it.name+'!';say(o.it.say);o.hit=performance.now()});
+  const h=ray.intersectObjects(items.map(o=>o.pl),false)[0];if(!h)return;const o=items[h.object.userData.i];hint.textContent=o.it.name+'!';if(o.it.zv){say(o.it.zv);au.onended=()=>{au.onended=null;say(o.it.say)}}else{au.onended=null;say(o.it.say)}o.hit=performance.now()});
  try{await m.start()}catch(e){started=false;$('err').textContent='Камера не включилась. Разреши доступ к камере в настройках и обнови страницу.';return}
  $('start').style.display='none';$('hud').style.display='flex';
  renderer.setAnimationLoop(now=>{const t=now/1000,ta=found?(now-t0)/1000:0;

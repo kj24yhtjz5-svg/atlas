@@ -48,6 +48,7 @@ import {stamp,popStamp} from '../../pass.js';
 const au=document.getElementById('au'),hint=document.getElementById('hint'),err=document.getElementById('err');
 function say(u){au.src=u;au.currentTime=0;au.play().catch(()=>{})}
 document.getElementById('p5').onclick=()=>say('../../audio/05.mp3');document.getElementById('p5b').onclick=()=>say('../../audio/05.mp3');
+const ZV={"a07_medved": "medved", "atl_tigr": "tigr", "a21_zhiraf": "zhiraf", "a25_lev": "lev", "a20_slon": "slon", "a09_grizli": "grizli", "om_m_bizon": "bizon", "a10_enot": "enot", "atl_yaguar_k": "yaguar", "a14_tukan": "tukan", "atl_lamy": "lama", "a26_kenguru": "kenguru", "a27_koala": "koala", "om_m_pingvin": "pingvin"};
 const NM={1:'Евразия',2:'Африка',3:'Северная Америка',4:'Южная Америка',5:'Австралия',6:'Антарктида'};
 const ST=[['a07_medved',1,98,62],['atl_tigr',1,133,47],['a06_gimalai',1,84,29],['om_kreml',1,37,56],['a21_zhiraf',2,37,-8],['a25_lev',2,23,-21],['a20_slon',2,22,-1],['a18_piramidy',2,30,28],
  ['a09_grizli',3,-125,59],['om_m_bizon',3,-100,41],['a12_kanyon',3,-115,33],['a10_enot',3,-81,37],['a13_amazonka',4,-57,-2],['atl_yaguar_k',4,-47,-12],['a14_tukan',4,-77,5],['atl_lamy',4,-71,-19],
@@ -66,13 +67,13 @@ document.getElementById('go').onclick=async()=>{
  GL.forEach(g=>{const grp=new THREE.Group();grp.position.set(g.x-.5,PH/2-g.y,.02);anchor.group.add(grp);
   const e=new THREE.Mesh(new THREE.SphereGeometry(R,64,48),new THREE.MeshBasicMaterial({map:tex}));e.userData.b0=-(90+g.lon0)*D;e.rotation.y=e.userData.b0;grp.add(e);earths.push(e);
   ST.forEach(([f,k,lo,la],i)=>{const t=tl.load('../s/'+f+'.webp',tt=>{const a=tt.image.height/tt.image.width;s.userData.a=a});t.colorSpace=THREE.SRGBColorSpace;
-   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));s.position.copy(dir(lo,la).multiplyScalar(R*1.12));s.center.set(.5,.15);s.userData={k,a:1,d:i*.12};s.scale.set(0,0,1);e.add(s);sprites.push(s)})});
+   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));s.position.copy(dir(lo,la).multiplyScalar(R*1.12));s.center.set(.5,.15);s.userData={k,a:1,d:i*.12,z:ZV[f]};s.scale.set(0,0,1);e.add(s);sprites.push(s)})});
  let found=0,t0=0,first=true;
  anchor.onTargetFound=()=>{found=1;t0=performance.now();hint.classList.add('big');hint.textContent='Глобус ожил! Нажми на зверя!';if(first){first=false;say('../a/ar1.mp3')}if(stamp('05'))setTimeout(()=>popStamp('05','Глобус – модель Земли','../../pasport/i/05.webp','../../'),2500)};
  anchor.onTargetLost=()=>{found=0;hint.classList.remove('big');hint.textContent='Наведи телефон на глобусы на странице 5'};
  const ray=new THREE.Raycaster(),v=new THREE.Vector2();
  document.getElementById('ar').addEventListener('pointerdown',ev=>{if(!found)return;const r=renderer.domElement.getBoundingClientRect();v.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(v,camera);
-  const h=ray.intersectObjects([...earths,...sprites],false).find(x=>x.object.isSprite);if(!h)return;const k=h.object.userData.k;hint.textContent=NM[k]+'!';say('../a/m'+k+'.mp3');h.object.userData.hit=performance.now()});
+  const h=ray.intersectObjects([...earths,...sprites],false).find(x=>x.object.isSprite);if(!h)return;const k=h.object.userData.k,z=h.object.userData.z;hint.textContent=NM[k]+'!';say(z?'../../zv/'+z+'.mp3':'../a/m'+k+'.mp3');h.object.userData.hit=performance.now()});
  try{await m.start()}catch(e){started=false;err.textContent='Камера не включилась. Разреши доступ к камере в настройках браузера и обнови страницу.';return}
  document.getElementById('start').style.display='none';document.getElementById('hud').style.display='flex';
  renderer.setAnimationLoop(now=>{const t=now/1000,ta=(now-t0)/1000;
