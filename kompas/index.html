@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Пятёркин: живой компас</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(#e9f3ff,#cfe3ff);color:#1b3d8f;text-align:center;overscroll-behavior:none}
+#top{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 8px 0}
+#top img{height:80px}
+h1{margin:0;font-size:23px;letter-spacing:1px;color:#1f4fb0}
+.bub{background:#fff;color:#1b3d8f;border-radius:16px;padding:7px 12px;font-weight:bold;font-size:16px;max-width:340px;margin:6px auto;min-height:50px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(31,79,176,.15)}
+.bub.big{color:#c62828;font-size:19px}
+#look{font-size:15px;font-weight:bold;min-height:22px}
+#look b{color:#c62828;font-size:20px}
+#wrap{position:relative;margin:0 auto;touch-action:none}
+#mark{position:absolute;left:50%;top:-4px;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:22px solid #ff7b2c;z-index:2}
+svg text{font-family:Arial;font-weight:bold}
+#sc{font-size:24px;letter-spacing:2px;min-height:28px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:5px}
+button,a.b{font-size:15px;font-weight:bold;border:0;border-radius:22px;padding:10px 14px;background:#ffd23f;color:#1b3d8f;text-decoration:none;display:inline-block}
+.w{background:#fff}.g{background:#2ec27e;color:#fff}.on{background:#ff7b2c;color:#fff}
+#hold{height:10px;width:220px;margin:4px auto 0;border-radius:5px;background:#fff;overflow:hidden;visibility:hidden}#hold i{display:block;height:100%;width:0;background:#2ec27e}
+.sm{font-size:10px;opacity:.6;padding:6px}
+</style>
+</head>
+<body>
+<div id="top"><img src="s/om_kot_mashet.webp" alt=""><div><h1>ЖИВОЙ КОМПАС</h1><div style="font-size:13px">стороны горизонта</div></div></div>
+<div class="bub" id="bub">Нажми на сторону горизонта – Пятёркин расскажет!</div>
+<div id="sc"></div>
+<div id="look"></div>
+<div id="wrap"><div id="mark" style="display:none"></div><svg id="rose"></svg></div>
+<div id="hold"><i></i></div>
+<div class="row"><button class="g" id="on">🧭 Включить компас</button><button id="gm">🎮 Игра: повернись!</button></div>
+<div class="row"><button class="w" id="sun">☀ Как найти север без компаса</button></div>
+<div class="row"><button class="w" id="p2">▶ Слушать страницу 2</button><button class="w" id="p3">▶ Страница 3</button><a class="b w" href="../pasport/">📘 Мой паспорт</a></div>
+<div class="sm">Карточки от Вадима</div>
+<audio id="au" preload="auto"></audio>
+<script type="module">
+import {stamp,popStamp} from '../pass.js';
+const $=id=>document.getElementById(id),au=$('au'),bub=$('bub'),svg=$('rose');
+// стороны: ключ, буква, название, азимут (как на странице 2: север красный)
+const P=[['S','С','север',0],['SV','СВ','северо-восток',45],['V','В','восток',90],['UV','ЮВ','юго-восток',135],['U','Ю','юг',180],['UZ','ЮЗ','юго-запад',225],['Z','З','запад',270],['SZ','СЗ','северо-запад',315]];
+const ACC={S:'север',SV:'северо-восток',V:'восток',UV:'юго-восток',U:'юг',UZ:'юго-запад',Z:'запад',SZ:'северо-запад'};
+function say(k){au.onended=null;au.src=k.includes('/')?k:'a/'+k+'.mp3';au.currentTime=0;au.play().catch(()=>{})}
+const vk=k=>k.length==1?k:'N_'+k;
+let S=320;
+function build(){S=Math.min(innerWidth-16,430);const w=$('wrap');w.style.width=w.style.height=S+'px';svg.setAttribute('width',S);svg.setAttribute('height',S);svg.setAttribute('viewBox','-50 -50 100 100');
+ let h='<g id="g"><circle r="47" fill="#fff" stroke="#1f4fb0" stroke-width="1"/><circle r="31" fill="none" stroke="#c9d6f2" stroke-width=".5"/>';
+ for(let a=0;a<360;a+=15){const r=a*Math.PI/180,l=a%45?44:41.5;h+=`<line x1="${Math.sin(r)*46}" y1="${-Math.cos(r)*46}" x2="${Math.sin(r)*l}" y2="${-Math.cos(r)*l}" stroke="#9fb6e6" stroke-width=".6"/>`}
+ P.forEach(([k,t,n,a])=>{const r=a*Math.PI/180,m=t.length==1,L=m?30:22,w=m?4.2:2.8,x=Math.sin(r),y=-Math.cos(r),px=Math.cos(r)*w,py=Math.sin(r)*w,col=k=='S'?'#c62828':m?'#1f4fb0':'#7aa0e8';
+  h+=`<polygon points="0,0 ${px},${py} ${x*L},${y*L} ${-px},${-py}" fill="${col}" stroke="#fff" stroke-width=".5"/>`});
+ h+='<circle r="2.6" fill="#fff" stroke="#1f4fb0" stroke-width=".7"/>';
+ P.forEach(([k,t,n,a])=>{const r=a*Math.PI/180,m=t.length==1,R=m?38:34;h+=`<g class="lb" data-k="${k}" transform="translate(${Math.sin(r)*R},${-Math.cos(r)*R})"><g class="up"><circle r="${m?7.5:6}" fill="${m?'#eef3ff':'#f5f8ff'}" stroke="${k=='S'?'#c62828':'#1f4fb0'}" stroke-width=".5"/><text text-anchor="middle" dy="${m?3:2.3}" font-size="${m?9:6.2}" fill="${k=='S'?'#c62828':m?'#1f4fb0':'#5b7fd6'}">${t}</text></g></g>`});
+ svg.innerHTML=h+'</g>'}
+build();addEventListener('resize',build);
+// поворот картушки: rot – куда смотрит телефон (азимут); буквы поворачиваются, чтобы «С» смотрела на настоящий север
+let head=null,rot=0,show=0,sens=false;
+function setRot(){const g=svg.querySelector('#g');if(!g)return;g.setAttribute('transform',`rotate(${-show})`);svg.querySelectorAll('.up').forEach(u=>u.setAttribute('transform',`rotate(${show})`))}
+function name(az){az=((az%360)+360)%360;return P[Math.round(az/45)%8]}
+function onOri(e){let hd=null;if(e.webkitCompassHeading!=null)hd=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)hd=360-e.alpha;if(hd==null)return;head=hd}
+function loop(){if(head!=null){let d=((head-show+540)%360)-180;show=(show+d*.15+360)%360;setRot();const p=name(show);$('look').innerHTML='Ты смотришь на: <b>'+p[2].toUpperCase()+'</b>';check()}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+$('on').onclick=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){const r=await Promise.race([DeviceOrientationEvent.requestPermission(),new Promise(z=>setTimeout(()=>z('granted'),4000))]);if(r!='granted'){bub.textContent='Разреши доступ к движению телефона в настройках Safari.';return}}}catch(e){}
+ addEventListener('deviceorientation',onOri);addEventListener('deviceorientationabsolute',onOri);sens=true;$('mark').style.display='';$('on').textContent='🧭 Компас включён';$('on').classList.add('on');say('intro');bub.textContent='Положи телефон ровно и поворачивайся!';
+ setTimeout(()=>{if(head==null){sens=false;$('mark').style.display='none';$('on').textContent='🧭 Компаса нет – играем пальцем';say('nosens')}},3500)};
+// нажатие на сторону
+svg.addEventListener('pointerdown',e=>{const l=e.target.closest('.lb');if(!l)return;const k=l.dataset.k;const c=l.querySelector('circle');c.setAttribute('fill','#ffd23f');setTimeout(()=>c.setAttribute('fill',k.length==1?'#eef3ff':'#f5f8ff'),700);
+ if(game&&!game.real){guess(k);return}if(game)return;bub.classList.remove('big');bub.textContent=ACC[k][0].toUpperCase()+ACC[k].slice(1)+'!';say(vk(k))});
+// игра: с компасом – повернуться лицом; без компаса – нажать
+let game=null,t0=0;
+function stars(){$('sc').textContent=game?('⭐'.repeat(game.ok)+'☆'.repeat(game.n-game.ok)):''}
+function next(){if(!game.q.length){bub.textContent='Ура! Ты знаешь все стороны горизонта!';say('fin');stamp('02',true);setTimeout(()=>popStamp('02','Стороны горизонта','../pasport/i/02.webp','../',true),3200);game=null;$('hold').style.visibility='hidden';$('gm').textContent='🎮 Играть ещё раз';$('gm').classList.remove('on');setTimeout(stars,5000);return}
+ game.t=game.q.shift();t0=0;bub.classList.add('big');bub.textContent=(game.real?'Повернись лицом на ':'Нажми, где ')+ACC[game.t]+'!';say((game.real?'g_':'gd_')+game.t)}
+function good(){game.ok++;stars();game.busy=1;bub.textContent='Верно! '+ACC[game.t][0].toUpperCase()+ACC[game.t].slice(1)+'!';say('../ozhivi/a/q_da'+(1+game.ok%3)+'.mp3');setTimeout(()=>{game.busy=0;next()},2200)}
+function guess(k){if(game.busy)return;if(k==game.t)good();else{bub.textContent='Это '+ACC[k]+'. Ищи '+ACC[game.t]+'!';say('../ozhivi/a/q_net.mp3')}}
+function check(){if(!game||!game.real||game.busy||!game.t)return;const a=P.find(p=>p[0]==game.t)[3],d=Math.abs(((show-a+540)%360)-180),ok=d<20;
+ const now=performance.now();if(ok){if(!t0)t0=now}else t0=0;const p=t0?Math.min(1,(now-t0)/1200):0;$('hold').firstChild.style.width=(p*100)+'%';if(p>=1){t0=0;good()}}
+$('gm').onclick=()=>{const real=sens&&head!=null;const q=['S','V','U','Z'].sort(()=>Math.random()-.5).concat(['SV','UV','UZ','SZ'].sort(()=>Math.random()-.5).slice(0,2));
+ game={q,n:q.length,ok:0,real};stars();$('hold').style.visibility=real?'visible':'hidden';$('gm').textContent='🎮 Начать заново';$('gm').classList.add('on');bub.classList.add('big');bub.textContent='Сыграем!';
+ if(real)say('g0');else say('gd0');au.onended=()=>{au.onended=null;if(game&&!game.t)next()}};
+$('sun').onclick=()=>{bub.classList.remove('big');bub.textContent='В полдень встань спиной к солнцу: впереди – север!';say('sun')};
+$('p2').onclick=()=>say('../audio/02.mp3');$('p3').onclick=()=>say('../audio/03.mp3');
+</script>
+</body>
+</html>
