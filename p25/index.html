@@ -6,7 +6,7 @@
 body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(#0b1d4d,#1b3d8f);color:#fff;text-align:center}
 h1{margin:10px 0 0;font-size:22px;letter-spacing:1px}
 .top{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px}
-.top img{height:90px}
+.top video{height:120px;width:120px;object-fit:cover;border-radius:14px;background:#fff}
 .bub{background:#fff;color:#1b3d8f;border-radius:16px;padding:8px 12px;font-weight:bold;font-size:15px;max-width:230px}
 model-viewer{width:100%;height:52vh;background:radial-gradient(#2a4fa8,#0b1d4d)}
 #fakt{font-size:17px;font-weight:bold;min-height:44px;padding:6px 12px;color:#ffe680}
@@ -18,7 +18,7 @@ model-viewer{width:100%;height:52vh;background:radial-gradient(#2a4fa8,#0b1d4d)}
 .sm{font-size:10px;opacity:.6;padding:6px}
 </style></head><body>
 <h1>СОЛНЦЕ И ПЛАНЕТЫ</h1>
-<div class="top"><img src="kot.png" alt="Пятёркин"><div class="bub">Крути планету пальцем! А зелёная кнопка поставит её к тебе на стол!</div></div>
+<div class="top"><video src="https://masterpiecer-videos.s3.yandex.net/c83aa61fefd711f18b17c2dd48bf3dc3.mp4" poster="kot.png" autoplay muted loop playsinline></video><div class="bub">Крути планету пальцем! А зелёная кнопка поставит её к тебе на стол!</div></div>
 <button id="zvuk">▶ Слушать Пятёркина</button>
 <audio id="au" src="p25.mp3"></audio>
 <model-viewer id="mv" src="m/sun.glb" camera-controls auto-rotate rotation-per-second="20deg" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" shadow-intensity="0" exposure="1.1" touch-action="pan-y" alt="3D">
