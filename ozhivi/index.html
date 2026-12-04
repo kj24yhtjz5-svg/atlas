@@ -13,8 +13,8 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Arial,sans-serif;back
 #start h1{margin:0;font-size:24px;letter-spacing:1px}
 #start img{height:190px;max-width:80vw;object-fit:contain}
 .bub{background:#fff;color:#1b3d8f;border-radius:16px;padding:10px 14px;font-weight:bold;font-size:16px;max-width:320px}
-button{font-size:18px;font-weight:bold;border:0;border-radius:26px;padding:12px 20px;background:#ffd23f;color:#1b3d8f}
-button.w{background:#fff}
+button,a.b{text-decoration:none;display:inline-block;font-size:18px;font-weight:bold;border:0;border-radius:26px;padding:12px 20px;background:#ffd23f;color:#1b3d8f}
+button.w,a.b.w{background:#fff}
 #hud{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px;display:none;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 #hud *{pointer-events:auto}
 #hint{background:rgba(255,255,255,.95);color:#1b3d8f;border-radius:16px;padding:8px 14px;font-weight:bold;font-size:17px;max-width:340px}
@@ -34,7 +34,7 @@ button.w{background:#fff}
  <div class="bub" id="txt"></div>
  <button id="go">📷 Оживить страницу</button>
  <button id="qz1" style="display:none">❓ Пятёркин спрашивает</button>
- <div class="row"><button class="w" id="pg1">▶ Слушать страницу</button><button class="w" id="d3a">🔄 Крутить в 3D</button><a href="../pasport/"><button class="w">📘 Мой паспорт</button></a></div>
+ <div class="row"><button class="w" id="pg1">▶ Слушать страницу</button><button class="w" id="d3a">🔄 Крутить в 3D</button><a class="b w" href="../pasport/">📘 Мой паспорт</a></div>
  <div id="err"></div>
  <div class="sm">Карточки от Вадима</div>
 </div>
@@ -48,32 +48,34 @@ button.w{background:#fff}
 <script type="module">
 import * as THREE from 'three';
 import {MindARThree} from 'mindar-image-three';
-import {stamp,popStamp} from '../pass.js';
+import {stamp,popStamp,ui} from '../pass.js';ui('../');
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 const N=(new URLSearchParams(location.search).get('p')||'08').replace(/\D/g,'').padStart(2,'0');
-const C=await (await fetch('p'+N+'.json')).json();
+let C;try{C=await (await fetch('p'+N+'.json')).json()}catch(e){document.getElementById('txt').textContent='Не загрузилось. Проверь интернет и обнови страницу.';throw e}
 const $=id=>document.getElementById(id),au=$('au'),hint=$('hint');
+const STT={'08':'Карта России'}[N]||C.title;
 $('ttl').textContent='ОЖИВИ: '+C.title;$('txt').textContent=C.start;const kot=C.items.find(i=>i.anim=='wave');$('kot').src=kot?kot.f:'';
 const H0='Наведи телефон на страницу '+(+N);hint.textContent=H0;
-function say(u){au.src=u;au.currentTime=0;au.play().catch(()=>{})}
+function say(u){au.onended=null;au.src=u;au.currentTime=0;au.play().catch(()=>{})}
 $('pg1').onclick=$('pg2').onclick=()=>say(C.page);
 $('d3a').onclick=$('d3b').onclick=()=>location.href='3d.html?p='+N;
-let started=false,quiz=null,QM=null;const QZ=C.quiz||[];if(QZ.length){$('qz1').style.display=$('qz2').style.display=''}
+let started=false,quiz=null,QM=null,qid=0;const QZ=C.quiz||[];if(QZ.length){$('qz1').style.display=$('qz2').style.display=''}
 const sc=$('sc'),DA=['a/q_da1.mp3','a/q_da2.mp3','a/q_da3.mp3'];
 function qStars(){sc.textContent=quiz?('⭐'.repeat(quiz.ok)+'☆'.repeat(QZ.length-quiz.ok)):''}
 function qNext(){if(!quiz)return;quiz.miss=0;QM&&QM.hide();if(quiz.i>=QZ.length){hint.textContent='Ура! Все ответы найдены!';say('a/q_fin.mp3');
-  const kot=C.items.find(i=>i.anim=='wave');stamp(N,true);setTimeout(()=>popStamp(N,C.title,kot?kot.f:'','../',true),900);quiz=null;$('qz2').textContent='❓ Сыграть ещё раз';$('qz2').classList.remove('on');setTimeout(qStars,5000);return}
+  const kot=C.items.find(i=>i.anim=='wave');stamp(N,true);setTimeout(()=>popStamp(N,STT,kot?kot.f:'','../',true),900);quiz=null;$('qz2').textContent='❓ Сыграть ещё раз';$('qz2').classList.remove('on');setTimeout(qStars,5000);return}
  const q=QZ[quiz.i];hint.classList.add('big');hint.textContent=q.q;say(q.say)}
-function qStart(){quiz={i:0,ok:0,miss:0,busy:0};qStars();$('qz2').textContent='❓ Начать заново';$('qz2').classList.add('on');hint.classList.add('big');hint.textContent='Поиграем! Слушай вопрос и нажми на карту!';say(C.quiz_hello);
- au.onended=()=>{au.onended=null;if(quiz&&quiz.i==0&&!quiz.busy)qNext()}}
-function qTap(u,v){if(!quiz||quiz.busy)return;const q=QZ[quiz.i];if(!q)return;
+function qStart(){quiz={i:0,ok:0,miss:0,busy:0,id:++qid,go:0};const id=quiz.id;qStars();$('qz2').textContent='❓ Начать заново';$('qz2').classList.add('on');hint.classList.add('big');hint.textContent='Поиграем! Слушай вопрос и нажми на карту!';say(C.quiz_hello);
+ const go=()=>{if(quiz&&quiz.id==id&&!quiz.go){quiz.go=1;qNext()}};au.onended=()=>{au.onended=null;go()};setTimeout(go,7000)}
+function qTap(u,v){if(!quiz||quiz.busy||!quiz.go)return;const q=QZ[quiz.i];if(!q)return;
  const ok=q.hs.some(([x,y,r])=>Math.hypot(u-x,v-y)<=r);au.onended=null;
- if(ok){quiz.ok++;quiz.busy=1;qStars();const h=q.hs[0];QM.show(h[0],h[1],'#ffd23f');QM.burst(u,v);hint.textContent='Верно! Это '+q.name+'!';say(DA[quiz.ok%3]);setTimeout(()=>{quiz.busy=0;quiz.i++;qNext()},2600)}
+ if(ok){quiz.ok++;quiz.busy=1;qStars();const h=q.hs[0];QM.show(h[0],h[1],'#ffd23f');QM.burst(u,v);hint.textContent='Верно! Это '+q.name+'!';say(DA[quiz.ok%3]);const id=quiz.id;setTimeout(()=>{if(!quiz||quiz.id!=id)return;quiz.busy=0;quiz.i++;qNext()},2600)}
  else{quiz.miss++;QM.flash(u,v);if(quiz.miss>=2){const h=q.hs[0];QM.show(h[0],h[1],'#ff4d4d');hint.textContent='Смотри, вот '+q.name+'! Нажми сюда.';say('a/q_vot.mp3')}else{hint.textContent='Не совсем. Посмотри ещё!';say('a/q_net.mp3')}}}
 $('qz2').onclick=()=>{qStart()};
 $('qz1').onclick=()=>{window.__q=1;$('go').onclick()};
 if(new URLSearchParams(location.search).get('q')&&QZ.length){window.__q=1;$('go').textContent='📷 Играть: Пятёркин спрашивает';$('qz1').style.display='none';$('txt').textContent='Открой атлас на странице '+(+N)+'. Нажми кнопку и наведи телефон на карту. Пятёркин будет спрашивать, а ты нажимай пальцем на карту на экране!'}
 $('go').onclick=async()=>{
- if(started)return;started=true;au.src=C.hello;au.play().then(()=>{au.pause();au.currentTime=0}).catch(()=>{});   // разблокировать звук на iPhone
+ if(started==2){location.reload();return}if(started)return;started=true;au.src=C.hello;au.play().then(()=>{au.pause();au.currentTime=0}).catch(()=>{});   // разблокировать звук на iPhone
  const m=new MindARThree({container:$('ar'),imageTargetSrc:C.target,uiScanning:'no',uiLoading:'no',filterMinCF:0.0001,filterBeta:0.001});
  const {renderer,scene,camera}=m;renderer.outputColorSpace=THREE.SRGBColorSpace;
  const anchor=m.addAnchor(0),tl=new THREE.TextureLoader(),items=[];
@@ -94,13 +96,13 @@ $('go').onclick=async()=>{
   flash(x,y){dot.position.copy(P2(x,y));dot.visible=true;dot.userData.t=performance.now()},
   burst(x,y){for(let k=0;k<10;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:sTex,transparent:true,depthTest:false}));s.renderOrder=10;s.position.copy(P2(x,y,.02));const a=k/10*Math.PI*2;s.userData={vx:Math.cos(a)*.25,vy:Math.sin(a)*.25,t:performance.now()};s.scale.set(.06,.06,1);anchor.group.add(s);sparks.push(s)}}};
  let found=0,t0=0,first=true;
- anchor.onTargetFound=()=>{found=1;t0=performance.now();hint.classList.add('big');if(!quiz)hint.textContent='Ожило! Нажми на картинку!';if(stamp(N))setTimeout(()=>{const kot=C.items.find(i=>i.anim=='wave');popStamp(N,C.title,kot?kot.f:'','../')},2500);if(first){first=false;if(window.__q)qStart();else say(C.hello)}};
+ anchor.onTargetFound=()=>{found=1;t0=performance.now();hint.classList.add('big');if(!quiz)hint.textContent='Ожило! Нажми на картинку!';if(stamp(N))setTimeout(()=>{const kot=C.items.find(i=>i.anim=='wave');popStamp(N,STT,kot?kot.f:'','../')},2500);if(first){first=false;if(window.__q)qStart();else say(C.hello)}};
  anchor.onTargetLost=()=>{found=0;if(!quiz){hint.classList.remove('big');hint.textContent=H0}};
  const ray=new THREE.Raycaster(),v=new THREE.Vector2();
  $('ar').addEventListener('pointerdown',ev=>{if(!found)return;const r=renderer.domElement.getBoundingClientRect();v.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(v,camera);
   if(quiz){const c=ray.intersectObject(card,false)[0];if(c){const p=anchor.group.worldToLocal(c.point.clone());qTap(p.x+.5,C.ph/2-p.y)}return}
   const h=ray.intersectObjects(items.map(o=>o.pl),false)[0];if(!h)return;const o=items[h.object.userData.i];hint.textContent=o.it.name+'!';if(o.it.zv){say(o.it.zv);au.onended=()=>{au.onended=null;say(o.it.say)}}else{au.onended=null;say(o.it.say)}o.hit=performance.now()});
- try{await m.start()}catch(e){started=false;$('err').textContent='Камера не включилась. Разреши доступ к камере в настройках и обнови страницу.';return}
+ try{await m.start()}catch(e){started=2;$('go').textContent='🔄 Попробовать ещё раз';$('err').textContent='Камера не включилась. Нажми «Разрешить», когда телефон спросит про камеру. Если не спросил – разреши камеру в настройках браузера.';return}
  $('start').style.display='none';$('hud').style.display='flex';
  renderer.setAnimationLoop(now=>{const t=now/1000,ta=found?(now-t0)/1000:0;
   items.forEach((o,i)=>{let p=Math.max(0,Math.min(1,(ta-o.d)/.6));p=p<1?1-Math.pow(1-p,3)*Math.cos(p*Math.PI*1.5):1;   // встаёт с пружинкой

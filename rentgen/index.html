@@ -9,7 +9,7 @@
 html,body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(#fff6ec,#ffe3cc);color:#1b3d8f;text-align:center;overscroll-behavior:none}
 #top{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 8px 0}
 #top img{height:76px}
-h1{margin:0;font-size:22px;letter-spacing:1px;color:#c62828}
+h1{margin:0;font-size:clamp(17px,5.4vw,22px);letter-spacing:1px;color:#c62828}
 .bub{background:#fff;color:#1b3d8f;border-radius:16px;padding:7px 12px;font-weight:bold;font-size:16px;max-width:340px;margin:6px auto;min-height:50px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.1)}
 .bub.big{color:#c62828;font-size:19px}
 #cv{display:block;margin:0 auto;touch-action:none}
@@ -28,12 +28,12 @@ button,a.b{font-size:15px;font-weight:bold;border:0;border-radius:22px;padding:1
 <canvas id="cv"></canvas>
 <div id="nm"></div>
 <div class="row"><button class="w" id="all">🩻 Показать всё</button><button id="gm">🎮 Игра: найди орган</button></div>
-<div class="row"><button class="w" id="feel">🫀 Почувствуй свои органы</button></div>
+<div class="row"><button class="w" id="feel">🫀 Послушай своё сердце</button></div>
 <div class="row"><button class="w" id="p26">▶ Страница 26</button><button class="w" id="p27">▶ Страница 27</button><a class="b w" href="../pasport/">📘 Мой паспорт</a></div>
 <div class="sm">Карточки от Вадима</div>
 <audio id="au" preload="auto"></audio><audio id="zv" preload="auto"></audio>
 <script type="module">
-import {stamp,popStamp} from '../pass.js';
+import {stamp,popStamp,ui} from '../pass.js';ui('../');
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),au=$('au'),zv=$('zv'),bub=$('bub');
 // органы: место на мальчике (доли ширины и высоты картинки), ширина в долях ширины мальчика
 const O=[
@@ -47,7 +47,7 @@ const IM={};const load=(k,f)=>{const i=new Image();i.src='s/'+f+'.webp';IM[k]=i}
 load('boy','boy');load('x','boy_x');O.forEach(o=>load(o.k,'om_org_'+o.k));
 function say(k){au.onended=null;au.src='a/'+k+'.mp3';au.currentTime=0;au.play().catch(()=>{})}
 function snd(k){zv.src='a/'+k+'.mp3';zv.currentTime=0;zv.play().catch(()=>{})}
-let W=300,H=420,BX=0,BY=0,BW=300,BH=420,L={x:.5,y:.45},LR=60,all=false,cur=null,since=0,told=null,game=null;
+let W=300,H=420,BX=0,BY=0,BW=300,BH=420,L={x:.5,y:.45},LR=60,all=false,cur=null,since=0,told=null,game=null,gid=0,hand=performance.now()+600,touched=false;
 function size(){const ar=981/700;BH=Math.min(innerHeight*.56,560);BW=BH/ar;if(BW>innerWidth-16){BW=innerWidth-16;BH=BW*ar}W=Math.max(BW,Math.min(innerWidth-16,BW*1.5));H=BH;BX=(W-BW)/2;BY=0;LR=BW*.2;
  const k=devicePixelRatio||1;cv.width=W*k;cv.height=H*k;cv.style.width=W+'px';cv.style.height=H+'px';g.setTransform(k,0,0,k,0,0)}
 addEventListener('resize',size);size();
@@ -63,32 +63,40 @@ function frame(now){const t=now/1000;g.clearRect(0,0,W,H);
  g.fillStyle='#0a1830';g.fillRect(0,0,W,H);if(IM.x.complete)g.drawImage(IM.x,BX,BY,BW,BH);
  // сетка снимка
  g.strokeStyle='rgba(120,200,255,.12)';g.lineWidth=1;for(let x=0;x<W;x+=18){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=18){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
- O.forEach(o=>drawOrg(o,t,cur==o));g.restore();
+ O.forEach(o=>drawOrg(o,t,cur==o||(game&&game.hint&&o.k==game.t)));
+ g.font='bold 13px Arial';g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(10,24,48,.9)';g.fillStyle='#ffe680';
+ O.forEach(o=>{if(!all&&o!=cur)return;const[x,y]=px(o),im=IM[o.k],h=im.naturalWidth?o.w*BW*im.naturalHeight/im.naturalWidth:20,ly=o.k=='legkie'?y-h/2-4:y+h/2+12;g.strokeText(o.nm,x,ly);g.fillText(o.nm,x,ly)});
+ if(game&&game.hint){const o=O.find(o=>o.k==game.t),[x,y]=px(o);g.strokeStyle='#ff4d4d';g.lineWidth=4;g.beginPath();g.arc(x,y,o.w*BW*.6+4*Math.sin(t*6),0,7);g.stroke()}
+ g.restore();
+ if(!touched&&now<hand+2600&&!all){const k=((now-hand)%1300)/1300,hx=BX+L.x*BW+LR*.3+k*40,hy=BY+L.y*BH+LR*.3+k*20;g.font='34px serif';g.fillText('👆',hx,hy);g.font='bold 14px Arial';g.fillStyle='#c62828';g.fillText('тяни лупу!',BX+L.x*BW,BY+L.y*BH+LR+20)}
  if(!all){g.lineWidth=7;g.strokeStyle='#5d4037';const a=Math.PI/4;g.beginPath();g.moveTo(lx+Math.cos(a)*(r+3),ly+Math.sin(a)*(r+3));g.lineTo(lx+Math.cos(a)*(r+34),ly+Math.sin(a)*(r+34));g.lineCap='round';g.lineWidth=12;g.stroke();
   g.lineWidth=7;g.strokeStyle='#ffd23f';g.beginPath();g.arc(lx,ly,r,0,7);g.stroke();g.lineWidth=2;g.strokeStyle='#fff';g.beginPath();g.arc(lx,ly,r-4,0,7);g.stroke()}
  // какой орган под лупой
- let best=null,bd=1e9;if(!all){O.forEach(o=>{const[x,y]=px(o),d=Math.hypot(x-lx,y-ly);if(d<Math.max(LR*.55,o.w*BW*.4)&&d<bd){bd=d;best=o}})}
+ let best=null,bd=1e9;if(!all){O.forEach(o=>{const[x,y]=px(o),d=Math.hypot(x-lx,y-ly),n=d/(o.w*BW);if(d<Math.max(LR*.55,o.w*BW*.4)&&n<bd){bd=n;best=o}})}
+ if(game&&game.t&&!game.busy&&!game.hint&&now-game.ts>9000)hintG();
  if(best!=cur){cur=best;since=now;$('nm').textContent=cur?cur.nm:''}
  if(cur&&now-since>(game?800:650)&&told!=cur){told=cur;found(cur)}
  if(!cur)told=null;
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-function found(o){if(game){if(game.busy)return;if(o.k==game.t){game.ok++;stars();game.busy=1;bub.textContent='Верно! Это '+o.nm.toLowerCase()+'!';au.onended=null;au.src='../ozhivi/a/q_da'+(1+game.ok%3)+'.mp3';au.play().catch(()=>{});setTimeout(()=>{game.busy=0;told=null;next()},2300)}return}
+function hintG(){game.hint=1;const o=O.find(o=>o.k==game.t);bub.textContent='Подсказка: смотри, где светится красный круг!';say('h_'+game.t)}
+function found(o){if(game){if(game.busy||!game.t)return;if(o.k!=game.t){game.miss=(game.miss||0)+1;if(game.miss>=2&&!game.hint)hintG();return}if(o.k==game.t){game.ok++;stars();game.busy=1;bub.textContent='Верно! Это '+o.nm.toLowerCase()+'!';au.onended=null;au.src='../ozhivi/a/q_da'+(1+game.ok%3)+'.mp3';au.play().catch(()=>{});const id=game.id;setTimeout(()=>{if(!game||game.id!=id)return;game.busy=0;told=null;next()},2300)}return}
  bub.classList.remove('big');bub.textContent=o.nm+'!';say(o.k);if(o.k=='serdce')snd('z_serdce');if(o.k=='legkie')snd('z_legkie')}
 // лупа ходит за пальцем (чуть выше пальца, чтобы его было видно)
 let drag=false;const pos=e=>{const r=cv.getBoundingClientRect();L.x=Math.max(0,Math.min(1,(e.clientX-r.left-BX)/BW));L.y=Math.max(0,Math.min(1,(e.clientY-r.top-BY-(e.pointerType=='touch'?LR*.6:0))/BH))};
-cv.addEventListener('pointerdown',e=>{drag=true;cv.setPointerCapture(e.pointerId);if(all){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const o=O.find(o=>{const[a,b]=px(o);return Math.hypot(a-x,b-y)<o.w*BW*.5});if(o){cur=o;$('nm').textContent=o.nm;found(o)}return}pos(e)});
+cv.addEventListener('pointerdown',e=>{drag=true;touched=true;cv.setPointerCapture(e.pointerId);if(all){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const o=O.find(o=>{const[a,b]=px(o);return Math.hypot(a-x,b-y)<o.w*BW*.5});if(o){cur=o;$('nm').textContent=o.nm;found(o)}return}pos(e)});
 cv.addEventListener('pointermove',e=>{if(drag&&!all)pos(e)});addEventListener('pointerup',()=>drag=false);
-$('all').onclick=()=>{all=!all;$('all').classList.toggle('on',all);$('all').textContent=all?'🔍 Снова лупа':'🩻 Показать всё';cur=null;told=null;bub.textContent=all?'Нажми на орган!':'Води пальцем лупу по мальчику!'};
+$('all').onclick=()=>{all=!all;$('nm').textContent='';$('all').classList.toggle('on',all);$('all').textContent=all?'🔍 Снова лупа':'🩻 Показать всё';cur=null;told=null;bub.textContent=all?'Нажми на орган!':'Води пальцем лупу по мальчику!'};
 $('feel').onclick=()=>{bub.classList.remove('big');bub.textContent='Прижми руку к груди – стучит сердце!';say('feel');au.onended=()=>{au.onended=null;snd('z_serdce')}};
 $('p26').onclick=()=>{au.onended=null;au.src='../audio/26.mp3';au.play().catch(()=>{})};$('p27').onclick=()=>{au.onended=null;au.src='../audio/27.mp3';au.play().catch(()=>{})};
 // игра
 function stars(){$('sc').textContent=game?('⭐'.repeat(game.ok)+'☆'.repeat(game.n-game.ok)):''}
-function next(){if(!game.q.length){bub.textContent='Ура! Ты настоящий доктор!';say('fin');stamp('27',true);setTimeout(()=>popStamp('27','Внутренние органы','../pasport/i/27.webp','../',true),3200);game=null;$('gm').textContent='🎮 Играть ещё раз';$('gm').classList.remove('on');setTimeout(stars,5000);return}
- game.t=game.q.shift();const o=O.find(o=>o.k==game.t);bub.classList.add('big');bub.textContent='Где '+o.nm.toLowerCase()+'? Найди лупой!';say('g_'+game.t);told=cur}
-$('gm').onclick=()=>{if(all)$('all').onclick();const q=O.map(o=>o.k).sort(()=>Math.random()-.5);game={q,n:q.length,ok:0};stars();$('gm').textContent='🎮 Начать заново';$('gm').classList.add('on');bub.classList.add('big');bub.textContent='Сыграем!';L.x=.85;L.y=.85;say('g0');
- au.onended=()=>{au.onended=null;if(game&&!game.t)next()}};
-setTimeout(()=>{if(au.paused&&!sessionStorage.rg){sessionStorage.rg=1;say('intro')}},600);
+function next(){if(!game.q.length){bub.textContent='Ура! Ты настоящий доктор!';say('fin');stamp('27',true);stamp('26',true);setTimeout(()=>popStamp('27','Внутренние органы','../pasport/i/27.webp','../',true),3200);game=null;$('gm').textContent='🎮 Играть ещё раз';$('gm').classList.remove('on');setTimeout(stars,5000);return}
+ game.t=game.q.shift();game.hint=0;game.miss=0;game.ts=performance.now();const o=O.find(o=>o.k==game.t);bub.classList.add('big');bub.textContent='Где '+o.nm.toLowerCase()+'? Найди лупой!';say('g_'+game.t);told=cur}
+$('gm').onclick=()=>{if(all)$('all').onclick();const q=O.map(o=>o.k).sort(()=>Math.random()-.5);game={q,n:q.length,ok:0,id:++gid};const id=game.id;stars();$('gm').textContent='🎮 Начать заново';$('gm').classList.add('on');bub.classList.add('big');bub.textContent='Сыграем!';L.x=.5;L.y=.3;hand=performance.now();touched=false;say('g0');
+ setTimeout(()=>{if(game&&game.id==id&&!game.t)next()},4200)};
+// первое касание: включаем звук (iPhone) и вступление
+addEventListener('pointerdown',()=>{zv.muted=true;zv.src='a/z_serdce.mp3';zv.play().then(()=>{zv.pause();zv.muted=!!localStorage.atlas_mute}).catch(()=>{zv.muted=!!localStorage.atlas_mute});if(au.paused&&!sessionStorage.rg){sessionStorage.rg=1;say('intro')}},{once:true,capture:true});
 </script>
 </body>
 </html>

@@ -1,1 +1,38 @@
-<!DOCTYPE html><meta charset="utf-8"><title>Атлас</title><p>Карточки от Вадима</p>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пятёркин: чудеса атласа</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(#0b1d4d,#1b3d8f);color:#fff;text-align:center;padding:14px 10px 20px}
+.top{display:flex;align-items:center;justify-content:center;gap:8px;max-width:520px;margin:0 auto}
+.top img{height:110px;flex:0 0 auto}
+h1{margin:0;font-size:24px;letter-spacing:1px}
+.bub{background:#fff;color:#1b3d8f;border-radius:16px;padding:8px 12px;font-weight:bold;font-size:15px;margin-top:6px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px;margin:14px auto 0}
+.g a{background:#fff;color:#1b3d8f;border-radius:18px;padding:8px 6px 10px;text-decoration:none;font-weight:bold;font-size:17px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.g a img{height:108px;max-width:100%;object-fit:contain}
+.g a small{font-size:12px;font-weight:normal;color:#456}
+.g a.y{background:#ffd23f}
+.sm{font-size:10px;opacity:.6;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="top"><img src="ozhivi/s/atl_kot_pokaz.webp" alt=""><div><h1>ЧУДЕСА АТЛАСА</h1><div class="bub">Привет! Я Пятёркин, друг Вадима! Выбирай, куда отправимся!</div></div></div>
+<div class="g">
+ <a href="globus/"><img src="globus/s/a03_kot_globus.webp" alt="">🌍 Живой глобус<small>материки, океаны, день и ночь</small></a>
+ <a href="p25/"><img src="p25/kot.png" alt="">🪐 Солнце и планеты<small>крути в 3D</small></a>
+ <a href="nebo/"><img src="nebo/s/om_kot_tele.webp" alt="">✨ Звёздное небо<small>созвездия над тобой</small></a>
+ <a href="kompas/"><img src="kompas/s/om_kompas.webp" alt="">🧭 Живой компас<small>стороны горизонта</small></a>
+ <a href="rentgen/"><img src="rentgen/s/boy_x.webp" alt="">🔍 Волшебный рентген<small>что у нас внутри</small></a>
+ <a href="ozhivi/?p=08"><img src="ozhivi/s/atl_medved.webp" alt="">📷 Оживи карту<small>страница 8 атласа</small></a>
+ <a href="ozhivi/?p=08&amp;q=1"><img src="ozhivi/s/om_kreml.webp" alt="">❓ Пятёркин спрашивает<small>найди на карте</small></a>
+ <a class="y" href="pasport/"><img src="pasport/i/01.webp" alt="">📘 Мой паспорт<small>печати и диплом</small></a>
+</div>
+<div class="sm">Карточки от Вадима</div>
+<div class="sm" style="margin-top:4px">Владелец сайта: ИП Костромина Татьяна Владимировна, ИНН 751502543290</div>
+<script type="module">import {ui} from './pass.js';ui('./');document.querySelector('#atl_ui a').style.display='none'</script>
+</body>
+</html>

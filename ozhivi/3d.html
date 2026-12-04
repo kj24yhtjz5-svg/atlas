@@ -12,7 +12,7 @@ h1{margin:10px 0 0;font-size:22px;letter-spacing:1px}
 model-viewer{width:100%;height:52vh;background:radial-gradient(#3a64c0,#0b1d4d)}
 #nm{font-size:22px;font-weight:bold;color:#ffe680;margin-top:6px}
 #fk{font-size:16px;font-weight:bold;min-height:40px;padding:4px 12px}
-.pl{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:4px 8px 10px}
+.pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:4px 8px 10px;max-width:460px;margin:0 auto}
 .pl button{font-size:14px;font-weight:bold;border:0;border-radius:20px;padding:6px 10px 6px 6px;background:#ffd23f;color:#1b3d8f;display:flex;align-items:center;gap:5px}
 .pl button img{height:30px;width:30px;object-fit:contain}
 .pl button.on{background:#ff7b2c;color:#fff}
@@ -30,12 +30,13 @@ model-viewer{width:100%;height:52vh;background:radial-gradient(#3a64c0,#0b1d4d)}
 <div id="nm"></div>
 <div id="fk"></div>
 <div class="pl" id="pl"></div>
-<button class="b" id="zv">▶ Пятёркин расскажет</button><button class="b" id="rv" style="display:none">🔊 Голос зверя</button><a class="b" id="back" href="#">📷 Оживить страницу</a>
+<button class="b" id="zv">▶ Пятёркин расскажет</button><button class="b" id="rv" style="display:none">🔊 Голос зверя</button><a class="b" id="back" href="#">📷 Оживить страницу</a><a class="b" href="../pasport/">📘 Мой паспорт</a>
 <audio id="au"></audio>
 <div class="sm">Карточки от Вадима</div>
 <script type="module">
 const N=(new URLSearchParams(location.search).get('p')||'08').replace(/\D/g,'').padStart(2,'0');
-const C=await (await fetch('p'+N+'.json')).json();
+import('../pass.js').then(m=>m.ui('../'));
+let C;try{C=await (await fetch('p'+N+'.json')).json()}catch(e){document.getElementById('fk').textContent='Не загрузилось. Проверь интернет и обнови страницу.';throw e}
 document.getElementById('ttl').textContent=C.title+' – КРУТИ В 3D';document.getElementById('back').href='./?p='+N;
 const mv=document.getElementById('mv'),pl=document.getElementById('pl'),au=document.getElementById('au'),nm=document.getElementById('nm'),fk=document.getElementById('fk'),zv=document.getElementById('zv');
 let cur=0;

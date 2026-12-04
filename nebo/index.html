@@ -32,10 +32,11 @@ button,a.b{font-size:15px;font-weight:bold;border:0;border-radius:22px;padding:9
 <div class="bub" id="bub">Нажми на созвездие – Пятёркин расскажет!</div>
 <div id="sc"></div>
 <canvas id="cv"></canvas>
+<div style="font-size:12px;opacity:.85;max-width:340px;margin:2px auto">Это небо над головой: подними карту над собой буквой «С» к северу – и восток окажется слева.</div>
 <div id="tm"></div>
 <input type="range" id="sl" min="0" max="720" step="5" value="180">
 <div class="row">
- <button class="w" id="now">🕒 Сейчас</button><button class="w" id="spin">▶ Покрутить небо</button><button class="w" id="pic">🖼 Картинки</button>
+ <button class="w" id="now">🕒 Сейчас</button><button class="w" id="spin">▶ Покрутить небо</button><button class="w" id="pic" title="Картинки">🖼</button>
 </div>
 <div class="row">
  <button class="g" id="nb">📱 Наведи телефон на небо</button><button id="gm">🎮 Игра: найди созвездие</button>
@@ -43,11 +44,11 @@ button,a.b{font-size:15px;font-weight:bold;border:0;border-radius:22px;padding:9
 <div class="row"><button class="w" id="ps">▶ Слушать страницу 24</button><a class="b w" href="../pasport/">📘 Мой паспорт</a></div>
 <div class="sm">Карточки от Вадима · небо по часовому поясу телефона</div>
 <div id="nav"><video id="vd" playsinline muted autoplay></video><canvas id="cv2"></canvas>
- <div class="tip"><div class="bub" id="bub2">Подними телефон к небу и поворачивайся!</div></div>
+ <div class="tip"><div class="bub" id="bub2">Держи телефон вертикально, подними к небу и поворачивайся! Камера работает только на экране, видео никуда не отправляется.</div></div>
  <div class="hud"><button class="w" id="nx">✖ Назад к карте неба</button></div></div>
 <audio id="au" preload="auto"></audio>
 <script type="module">
-import {stamp,popStamp} from '../pass.js';
+import {stamp,popStamp,ui} from '../pass.js';ui('../');
 const D=Math.PI/180;
 // место – по часовому поясу телефона (крупные города России), иначе по смещению времени
 const TZ={'Europe/Moscow':[55.75,37.6],'Europe/Kaliningrad':[54.7,20.5],'Europe/Samara':[53.2,50.1],'Europe/Volgograd':[48.7,44.5],'Asia/Yekaterinburg':[56.8,60.6],'Asia/Omsk':[55,73.4],'Asia/Novosibirsk':[55,82.9],'Asia/Barnaul':[53.3,83.8],'Asia/Krasnoyarsk':[56,92.9],'Asia/Irkutsk':[52.3,104.3],'Asia/Chita':[52,113.5],'Asia/Yakutsk':[62,129.7],'Asia/Vladivostok':[43.1,131.9],'Asia/Magadan':[59.6,150.8],'Asia/Kamchatka':[53,158.6]};
@@ -75,7 +76,7 @@ let tMs=T0.getTime()+180*60000,spin=0,pics=true,sel=null,game=null;
 function lst(ms){const jd=ms/864e5+2440587.5;return((280.46061837+360.98564736629*(jd-2451545)+LON)%360+360)%360}
 function altaz(ra,dec,L){const H=(L-ra)*D,d=dec*D,p=LAT*D;const sa=Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(H),a=Math.asin(sa);
  const az=Math.atan2(-Math.cos(d)*Math.sin(H),Math.sin(d)*Math.cos(p)-Math.cos(d)*Math.cos(H)*Math.sin(p));return[a,az]}
-function fmt(ms){const d=new Date(ms),hh=d.getHours(),mm=String(d.getMinutes()).padStart(2,'0');const w=hh>=18?'Сегодня вечером':hh<5?'Ночью':'Утром';return w+' в '+hh+':'+mm}
+function fmt(ms){const d=new Date(ms),hh=d.getHours(),mm=String(d.getMinutes()).padStart(2,'0');const w=hh>=18?'Сегодня вечером':hh<5?'Ночью':hh<12?'Утром':'Днём';return w+' в '+hh+':'+mm+(hh>=8&&hh<17?' – днём звёзд не видно, их прячет солнце':'')}
 // карта неба: круг, в центре – над головой, край – горизонт; север вверху, восток слева (как если лечь и смотреть вверх)
 let S=300,R=140,CX=150,CY=150;
 function size(){S=Math.min(innerWidth-12,Math.max(260,innerHeight*.56),560);const k=devicePixelRatio||1;cv.width=S*k;cv.height=S*k;cv.style.width=cv.style.height=S+'px';g.setTransform(k,0,0,k,0,0);R=S/2-22;CX=CY=S/2}
@@ -116,22 +117,22 @@ $('ps').onclick=()=>say('../audio/24.mp3');
 function hit(x,y,o){let best=null,bd=1e9;o.out.forEach(q=>{if(!q.vis)return;q.ps.forEach(p=>{if(!p)return;const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=q}});const d=Math.hypot(q.mx-x,q.my-y);if(d<q.ex*.55&&d<bd){bd=d;best=q}});
  if(o.pp&&Math.hypot(o.pp[0]-x,o.pp[1]-y)<22&&Math.hypot(o.pp[0]-x,o.pp[1]-y)<bd)return'pol';return best&&bd<60?best.c.k:null}
 cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();tap(hit(e.clientX-r.left,e.clientY-r.top,last),bub)});
-const NM=Object.fromEntries(C.map(c=>[c.k,c.nm]));
+const NM=Object.fromEntries(C.map(c=>[c.k,c.nm])),ACC={kas:'Кассиопею',bm:'Большую Медведицу',ori:'Ориона',leb:'Лебедя',lev:'Льва'};let gid=0;
 function tap(k,b){if(!k)return;if(k=='pol'){sel=null;b.textContent='Полярная звезда – она над севером!';say('pol');return}
  if(game){guess(k);return}sel=k;b.classList.remove('big');b.textContent=NM[k]+'!';say(k)}
 // игра
 function stars(){$('sc').textContent=game?('⭐'.repeat(game.ok)+'☆'.repeat(game.n-game.ok)):''}
 function next(){if(!game.q.length){bub.textContent='Ура! Ты настоящий звездочёт!';say('fin');stamp('24',true);setTimeout(()=>popStamp('24','Звёздное небо','../pasport/i/24.webp','../',true),3800);game=null;sel=null;$('gm').textContent='🎮 Играть ещё раз';$('gm').classList.remove('on');setTimeout(stars,5000);return}
- game.t=game.q.shift();sel=null;bub.classList.add('big');bub.textContent='Найди: '+NM[game.t]+'!';say('g_'+game.t)}
-function guess(k){if(game.busy)return;if(k==game.t){game.ok++;stars();sel=k;game.busy=1;bub.textContent='Верно! Это '+NM[k]+'!';say('../ozhivi/a/q_da'+(1+game.ok%3)+'.mp3');setTimeout(()=>{game.busy=0;next()},2300)}
+ game.t=game.q.shift();sel=null;bub.classList.add('big');bub.textContent='Найди '+ACC[game.t]+'!';say('g_'+game.t)}
+function guess(k){if(game.busy||!game.t)return;if(k==game.t){game.ok++;stars();sel=k;game.busy=1;bub.textContent='Верно! Это '+NM[k]+'!';say('../ozhivi/a/q_da'+(1+game.ok%3)+'.mp3');const id=game.id;setTimeout(()=>{if(!game||game.id!=id)return;game.busy=0;next()},2300)}
  else{bub.textContent='Это '+NM[k]+'. Ищи дальше!';say('../ozhivi/a/q_net.mp3')}}
 $('gm').onclick=()=>{spin=0;$('spin').textContent='▶ Покрутить небо';
- let q=last.out.filter(o=>o.vis).map(o=>o.c.k);if(q.length<3){tMs=T0.getTime()+180*60000;sl.value=180;q=['kas','bm','ori','leb']}
- q.sort(()=>Math.random()-.5);game={q,n:q.length,ok:0};stars();$('gm').textContent='🎮 Начать заново';$('gm').classList.add('on');bub.classList.add('big');bub.textContent='Сыграем!';say('g0');
- au.onended=()=>{au.onended=null;if(game&&game.ok==0&&!game.t)next()}};
+ let q=last.out.filter(o=>o.vis).map(o=>o.c.k);if(q.length<3){tMs=T0.getTime()+180*60000;sl.value=180;const L=lst(tMs);q=C.filter(c=>{const a=c.st.map(s=>altaz(s[0],s[1],L)[0]);return a.reduce((x,y)=>x+y,0)/a.length>.1}).map(c=>c.k)}
+ q.sort(()=>Math.random()-.5);game={q,n:q.length,ok:0,id:++gid};const id=game.id;stars();$('gm').textContent='🎮 Начать заново';$('gm').classList.add('on');bub.classList.add('big');bub.textContent='Сыграем!';say('g0');
+ setTimeout(()=>{if(game&&game.id==id&&!game.t)next()},3800)};
 // «Наведи телефон на небо»: компас и наклон телефона + камера
 let navOn=false,M=null,stream=null;const cv2=$('cv2'),g2=cv2.getContext('2d');
-function onOri(e){let a=e.webkitCompassHeading!=null?360-e.webkitCompassHeading:e.alpha;if(a==null||e.beta==null)return;
+function onOri(e){let a=e.webkitCompassHeading!=null?360-e.webkitCompassHeading:(e.absolute?e.alpha:null);if(a==null||e.beta==null||e.gamma==null)return;
  const cA=Math.cos(a*D),sA=Math.sin(a*D),cB=Math.cos(e.beta*D),sB=Math.sin(e.beta*D),cG=Math.cos(e.gamma*D),sG=Math.sin(e.gamma*D);
  const N=[cA*cG-sA*sB*sG,-cB*sA,cA*sG+cG*sA*sB, cG*sA+cA*sB*sG,cA*cB,sA*sG-cA*cG*sB, -cB*sG,sB,cB*cG];
  if(!M)M=N;else for(let i=0;i<9;i++)M[i]+=(N[i]-M[i])*.25}
@@ -148,11 +149,12 @@ function drawNav(){const k=devicePixelRatio||1,W=innerWidth,H=innerHeight;if(cv2
 }
 let lastN={out:[]};
 cv2.addEventListener('pointerdown',e=>tap(hit(e.clientX,e.clientY,lastN),$('bub2')));
-$('nb').onclick=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!='granted'){bub.textContent='Разреши доступ к движению телефона в настройках Safari.';return}}}catch(e){}
- addEventListener('deviceorientation',onOri);navOn=true;$('nav').style.display='block';tMs=Date.now();say('nav');
- try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});$('vd').srcObject=stream}catch(e){}};
-$('nx').onclick=()=>{navOn=false;$('nav').style.display='none';removeEventListener('deviceorientation',onOri);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}};
-setTimeout(()=>{if(!game&&au.paused&&!sessionStorage.nebo){sessionStorage.nebo=1;say('intro')}},600);
+$('nb').onclick=async()=>{say('nav');try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!='granted'){bub.textContent='Разреши доступ к движению телефона в настройках Safari.';return}}}catch(e){}
+ addEventListener('deviceorientation',onOri);addEventListener('deviceorientationabsolute',onOri);navOn=true;$('nav').style.display='block';tMs=Date.now();
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});if(!navOn){stream.getTracks().forEach(t=>t.stop());stream=null;return}$('vd').srcObject=stream}catch(e){}};
+$('nx').onclick=()=>{navOn=false;$('nav').style.display='none';removeEventListener('deviceorientation',onOri);removeEventListener('deviceorientationabsolute',onOri);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}};
+// вступление – по первому касанию (iPhone не даёт включать звук сам)
+addEventListener('pointerdown',()=>{if(!game&&au.paused&&!sessionStorage.nebo){sessionStorage.nebo=1;say('intro')}},{once:true,capture:true});
 </script>
 </body>
 </html>

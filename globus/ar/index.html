@@ -38,15 +38,16 @@ button,a.b{font-size:18px;font-weight:bold;border:0;border-radius:26px;padding:1
 <div id="ar"></div>
 <div id="hud">
  <div id="hint">Наведи телефон на глобусы на странице 5</div>
- <div class="row"><a class="b w" href="../?p=05">🌍 Живой глобус</a><button class="w" id="p5b">▶ Слушать страницу</button><a class="b w" href="../../pasport/">📘 Паспорт</a></div>
+ <div class="row"><a class="b w" href="../?p=05">🌍 Живой глобус</a><button class="w" id="p5b">▶ Слушать страницу 5</button><a class="b w" href="../../pasport/">📘 Мой паспорт</a></div>
 </div>
 <audio id="au" preload="auto"></audio>
 <script type="module">
 import * as THREE from 'three';
 import {MindARThree} from 'mindar-image-three';
-import {stamp,popStamp} from '../../pass.js';
+import {stamp,popStamp,ui} from '../../pass.js';ui('../../');
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 const au=document.getElementById('au'),hint=document.getElementById('hint'),err=document.getElementById('err');
-function say(u){au.src=u;au.currentTime=0;au.play().catch(()=>{})}
+function say(u){au.onended=null;au.src=u;au.currentTime=0;au.play().catch(()=>{})}
 document.getElementById('p5').onclick=()=>say('../../audio/05.mp3');document.getElementById('p5b').onclick=()=>say('../../audio/05.mp3');
 const ZV={"a07_medved": "medved", "atl_tigr": "tigr", "a21_zhiraf": "zhiraf", "a25_lev": "lev", "a20_slon": "slon", "a09_grizli": "grizli", "om_m_bizon": "bizon", "a10_enot": "enot", "atl_yaguar_k": "yaguar", "a14_tukan": "tukan", "atl_lamy": "lama", "a26_kenguru": "kenguru", "a27_koala": "koala", "om_m_pingvin": "pingvin"};
 const NM={1:'Евразия',2:'Африка',3:'Северная Америка',4:'Южная Америка',5:'Австралия',6:'Антарктида'};
@@ -59,7 +60,7 @@ const D=Math.PI/180;
 function dir(lo,la){return new THREE.Vector3(Math.cos(la*D)*Math.cos(lo*D),Math.sin(la*D),-Math.cos(la*D)*Math.sin(lo*D))}
 let started=false;
 document.getElementById('go').onclick=async()=>{
- if(started)return;started=true;say('../a/ar0.mp3');
+ if(started==2){location.reload();return}if(started)return;started=true;say('../a/ar0.mp3');
  const m=new MindARThree({container:document.getElementById('ar'),imageTargetSrc:'p05.mind',uiScanning:'no',uiLoading:'no',filterMinCF:0.0001,filterBeta:0.001});
  const {renderer,scene,camera}=m;renderer.outputColorSpace=THREE.SRGBColorSpace;
  const anchor=m.addAnchor(0);const tex=new THREE.TextureLoader().load('../i/zemlya.jpg');tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
@@ -73,8 +74,8 @@ document.getElementById('go').onclick=async()=>{
  anchor.onTargetLost=()=>{found=0;hint.classList.remove('big');hint.textContent='Наведи телефон на глобусы на странице 5'};
  const ray=new THREE.Raycaster(),v=new THREE.Vector2();
  document.getElementById('ar').addEventListener('pointerdown',ev=>{if(!found)return;const r=renderer.domElement.getBoundingClientRect();v.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(v,camera);
-  const h=ray.intersectObjects([...earths,...sprites],false).find(x=>x.object.isSprite);if(!h)return;const k=h.object.userData.k,z=h.object.userData.z;hint.textContent=NM[k]+'!';say(z?'../../zv/'+z+'.mp3':'../a/m'+k+'.mp3');h.object.userData.hit=performance.now()});
- try{await m.start()}catch(e){started=false;err.textContent='Камера не включилась. Разреши доступ к камере в настройках браузера и обнови страницу.';return}
+  const h=ray.intersectObjects([...earths,...sprites],false)[0];if(!h||!h.object.isSprite)return;const k=h.object.userData.k,z=h.object.userData.z;hint.textContent=NM[k]+'!';if(z){say('../../zv/'+z+'.mp3');au.onended=()=>{au.onended=null;say('../a/m'+k+'.mp3')}}else say('../a/m'+k+'.mp3');h.object.userData.hit=performance.now()});
+ try{await m.start()}catch(e){started=2;document.getElementById('go').textContent='🔄 Попробовать ещё раз';err.textContent='Камера не включилась. Нажми «Разрешить», когда телефон спросит про камеру. Если не спросил – разреши камеру в настройках браузера.';return}
  document.getElementById('start').style.display='none';document.getElementById('hud').style.display='flex';
  renderer.setAnimationLoop(now=>{const t=now/1000,ta=(now-t0)/1000;
   earths.forEach(e=>e.rotation.y=e.userData.b0+.4*Math.sin(t*.5));

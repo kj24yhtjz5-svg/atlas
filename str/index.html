@@ -15,9 +15,10 @@ button,a.b{font-size:19px;font-weight:bold;border:0;border-radius:28px;padding:1
 @keyframes pu{70%{box-shadow:0 0 0 16px rgba(255,210,63,0)}}
 .ex{display:flex;flex-direction:column;gap:9px;align-items:center}
 .ex a.b{background:#2ec27e;color:#fff;font-size:17px}
-#pr{width:240px;height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}#pr i{display:block;height:100%;width:0;background:#ffd23f}
+#pr{width:260px;height:16px;border-radius:8px;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.2);overflow:hidden}#pr i{display:block;height:100%;width:0;background:#ffd23f}
 .pas{background:#fff;color:#c62828;font-size:16px}
 .bub{background:#fff;color:#1b3d8f;border-radius:16px;padding:9px 14px;font-weight:bold;font-size:15px;max-width:330px}
+.kb{display:flex;align-items:flex-end;gap:6px;justify-content:center}.kb img{height:120px;flex:0 0 auto}
 .sm{font-size:10px;opacity:.6;margin-top:auto}
 </style>
 </head>
@@ -27,15 +28,15 @@ button,a.b{font-size:19px;font-weight:bold;border:0;border-radius:28px;padding:1
 <img id="pic" alt="">
 <button id="play">▶ Слушать Пятёркина</button>
 <div id="pr"><i></i></div>
-<div class="bub" id="bub">Дослушай до конца – получишь печать в паспорт путешественника!</div>
+<div class="kb"><img src="../ozhivi/s/atl_kot_pokaz.webp" alt=""><div class="bub" id="bub">Дослушай до конца – получишь печать в паспорт путешественника!</div></div>
 <div class="ex" id="ex"></div>
 <a class="b pas" href="../pasport/">📘 Мой паспорт: <span id="cnt">0</span> из 32</a>
 <audio id="au" preload="auto"></audio>
 <div class="sm">Карточки от Вадима</div>
 <script type="module">
-import {stamp,count,load,popStamp} from '../pass.js';
+import {stamp,count,load,popStamp,ui} from '../pass.js';ui('../');
 const N=(new URLSearchParams(location.search).get('p')||'01').replace(/\D/g,'').padStart(2,'0');
-const L=await (await fetch('../pasport/list.json')).json();const T=L.t[N]||'';
+let L={t:{},ex:{}};try{L=await (await fetch('../pasport/list.json')).json()}catch(e){document.getElementById('bub').textContent='Не всё загрузилось. Проверь интернет и обнови страницу.'}const T=L.t[N]||'';
 const $=id=>document.getElementById(id),au=$('au');
 $('n').textContent='АТЛАС · СТРАНИЦА '+(+N);$('t').textContent=T;document.title='Пятёркин: '+T;$('pic').src='../pasport/i/'+N+'.webp';
 (L.ex[N]||[]).forEach(([t,u])=>{const a=document.createElement('a');a.className='b';a.href=u;a.textContent=t;$('ex').appendChild(a)});
@@ -45,7 +46,7 @@ au.src='../audio/'+N+'.mp3';let got=false;
 const T0='▶ Слушать Пятёркина';
 $('play').onclick=()=>{$('play').style.animation='none';if(!au.paused){au.pause();$('play').textContent=T0;return}au.play().catch(()=>{});$('play').textContent='⏸ Пауза'};
 const isP=()=>au.src.endsWith('pech.mp3');
-au.ontimeupdate=()=>{if(isP())return;const p=au.currentTime/(au.duration||1);$('pr').firstChild.style.width=(p*100)+'%';
+au.ontimeupdate=()=>{if(isP())return;if(!isFinite(au.duration)||!au.duration)return;const p=au.currentTime/au.duration;$('pr').firstChild.style.width=(p*100)+'%';
  if(!got&&p>.85){got=true;const nw=stamp(N);upd();if(nw){$('bub').textContent='Ура! Печать за страницу '+(+N)+' – в паспорте!';popStamp(N,T,'../pasport/i/'+N+'.webp','../')}}};
 au.onended=()=>{$('play').textContent='▶ Слушать ещё раз';if(isP()){au.src='../audio/'+N+'.mp3';return}
  if(got&&!sessionStorage['p'+N]){sessionStorage['p'+N]=1;au.src='../pasport/a/pech.mp3';au.play().catch(()=>{})}};
