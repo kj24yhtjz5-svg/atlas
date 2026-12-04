@@ -23,7 +23,8 @@ header b{font-size:20px;flex:1}header button{font-size:18px;background:#fff3;col
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:6px 14px 30px}
 .card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px #0002;cursor:pointer}
 .card img{width:100%;display:block;aspect-ratio:560/794;object-fit:cover;background:#eee}
-.card div{padding:8px 10px;font-weight:700;font-size:17px}.card small{display:block;font-weight:400;color:#666;font-size:13px}
+.card div{padding:8px 10px;font-weight:700;font-size:17px}.fold{position:relative;outline:4px solid #f5a623}.bdg{position:absolute;top:8px;left:8px;background:#f5a623;color:#fff;padding:4px 10px;border-radius:10px;font-size:16px}.up{display:flex;align-items:center;justify-content:center;min-height:120px;background:#e8f0ff}.up div{font-size:22px;text-align:center}
+.card small{display:block;font-weight:400;color:#666;font-size:13px}
 .pg{max-width:700px;margin:0 auto;padding:10px 10px 140px}
 .pg img{width:100%;border-radius:10px;box-shadow:0 4px 16px #0003;background:#fff;display:block}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fffffff2;box-shadow:0 -4px 16px #0002;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px}
@@ -66,7 +67,7 @@ model-viewer{width:100%;height:340px;background:radial-gradient(#22306a,#0b1440)
 <script type="module" src="model-viewer.min.js"></script>
 <script>
 const PL=[['sun','Солнце','Звезда – огромный раскалённый шар. Светит само!'],['mercury','1 Меркурий','Самая маленькая планета, ближе всех к Солнцу'],['venus','2 Венера','Чуть меньше Земли'],['earth','3 Земля','Наш дом! Третья от Солнца'],['mars','4 Марс','Красноватая планета'],['jupiter','5 Юпитер','Самая большая планета!'],['saturn','6 Сатурн','Планета с широким кольцом'],['uranus','7 Уран','Крупнее Нептуна'],['neptune','8 Нептун','Дальше всех от Солнца']];
-const VER='9';
+const VER='10';
 const $=id=>document.getElementById(id);let KEY=null,BOOKS=null,cur=null,idx=0;const urls={};
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
 async function derive(pw){const c=await (await fetch('config.json',{cache:'no-store'})).json();
@@ -74,9 +75,13 @@ async function derive(pw){const c=await (await fetch('config.json',{cache:'no-st
  return crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array(c.salt.match(/../g).map(h=>parseInt(h,16))),iterations:c.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['decrypt'])}
 async function dec(path){const b=new Uint8Array(await (await fetch(path+'?v='+VER)).arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KEY,b.slice(12))}
 async function blobUrl(path,type){if(urls[path])return urls[path];const u=URL.createObjectURL(new Blob([await dec(path)],{type}));urls[path]=u;return u}
-async function openLib(){BOOKS=JSON.parse(new TextDecoder().decode(await dec('d/books.bin'))).books;
- show('lib');$('hv').src=await blobUrl('d/v_govorit.bin','video/mp4');$('grid').innerHTML='';
- for(const b of BOOKS){const d=document.createElement('div');d.className='card';d.innerHTML=`<img><div>${b.title}<small>${b.sub}</small></div>`;d.onclick=()=>openBook(b,0);$('grid').append(d);blobUrl(b.cover,'image/jpeg').then(u=>d.querySelector('img').src=u)}}
+let G=2;async function openLib(){BOOKS=JSON.parse(new TextDecoder().decode(await dec('d/books.bin'))).books;
+ show('lib');$('hv').src=await blobUrl('d/v_govorit.bin','video/mp4');grid(2)}
+function tile(title,sub,cover,fn,badge){const d=document.createElement('div');d.className='card'+(badge?' fold':'');d.innerHTML=(badge?`<b class="bdg">${badge}</b>`:'')+`<img><div>${title}<small>${sub}</small></div>`;d.onclick=fn;$('grid').append(d);blobUrl(cover,'image/jpeg').then(u=>d.querySelector('img').src=u)}
+function grid(g){G=g;$('grid').innerHTML='';scrollTo(0,0);const b3=BOOKS.filter(b=>b.grade==3);
+ if(g==3){const d=document.createElement('div');d.className='card up';d.innerHTML='<div>← Назад<small>к книгам 2 класса</small></div>';d.onclick=()=>grid(2);$('grid').append(d)}
+ for(const b of BOOKS.filter(b=>(b.grade==3)==(g==3)))tile(b.title,b.sub,b.cover,()=>openBook(b,0));
+ if(g==2&&b3.length)tile('3 класс',b3.length+' книги – папка',b3[0].cover,()=>grid(3),'📁 3 класс')}
 async function openBook(b,i){cur=b;$('bt').textContent=b.title;show('book');await page(i)}
 let TOK=0;
 async function page(i){idx=i;const my=++TOK;const p=cur.pages[i];stop();$('pn').textContent=p.name?`с. ${p.n} – ${p.name}`:`с. ${p.n}`;[...document.querySelectorAll('.hot')].forEach(h=>h.remove());$('tip').style.display=p.items?'block':'none';$('play').style.display=p.audio?'':'none';$('pimg').src='';
