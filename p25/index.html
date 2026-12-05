@@ -21,7 +21,7 @@ model-viewer{width:100%;height:52vh;background:radial-gradient(#2a4fa8,#0b1d4d)}
 <div class="top"><video src="https://masterpiecer-videos.s3.yandex.net/c83aa61fefd711f18b17c2dd48bf3dc3.mp4" poster="kot.png" autoplay muted loop playsinline></video><div class="bub">Крути планету пальцем! А зелёная кнопка поставит её к тебе на стол!</div></div>
 <button id="zvuk">▶ Слушать Пятёркина</button>
 <audio id="au" src="p25.mp3"></audio>
-<model-viewer id="mv" src="m/sun.glb" camera-controls auto-rotate rotation-per-second="20deg" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" shadow-intensity="0" exposure="1.1" touch-action="pan-y" alt="3D">
+<model-viewer id="mv" src="m/sun.glb" ios-src="m/sun.usdz" camera-controls auto-rotate rotation-per-second="20deg" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" shadow-intensity="0" exposure="1.1" touch-action="pan-y" alt="3D">
 <button slot="ar-button" class="ar">📱 Поставить на стол</button></model-viewer>
 <div id="fakt"></div>
 <div class="pl" id="pl"></div>
@@ -37,7 +37,7 @@ const P=[['sun','Солнце','Звезда – огромный раскалё
 ['uranus','7 Уран','Крупнее Нептуна'],
 ['neptune','8 Нептун','Дальше всех от Солнца']];
 const mv=document.getElementById('mv'),pl=document.getElementById('pl'),fk=document.getElementById('fakt');
-function show(i){mv.src='m/'+P[i][0]+'.glb';fk.textContent=P[i][2];
+function show(i){mv.src='m/'+P[i][0]+'.glb';mv.setAttribute('ios-src','m/'+P[i][0]+'.usdz');fk.textContent=P[i][2];
  [...pl.children].forEach((b,k)=>b.className=k==i?'on':'');}
 P.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[1];b.onclick=()=>show(i);pl.appendChild(b)});
 show(0);
