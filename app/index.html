@@ -16,7 +16,14 @@ input{font-size:22px;padding:14px 16px;border-radius:14px;border:3px solid #2152
 .btn{font-size:21px;font-weight:700;border:0;border-radius:16px;padding:14px 26px;background:#2152b5;color:#fff;margin-top:14px;cursor:pointer}
 .err{color:#d22;min-height:24px;margin-top:10px;font-weight:600}
 header{position:sticky;top:0;z-index:5;background:#2152b5;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
-header b{font-size:20px;flex:1}header button{font-size:18px;background:#fff3;color:#fff;border:0;border-radius:12px;padding:8px 14px}
+header b{font-size:20px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tocl{display:none;position:fixed;inset:0;z-index:8;background:#fff;overflow:auto;padding:calc(64px + env(safe-area-inset-top)) 12px 30px}
+.tocl.on{display:block}
+.tocl h3{margin:4px 4px 12px;color:#2152b5;font-size:22px}
+.tocl button{display:block;width:100%;text-align:left;font-size:19px;padding:12px 14px;margin:0 0 8px;border:0;border-radius:12px;background:#eef3ff;color:#123}
+.tocl button.sm{font-size:16px;padding:8px 14px;background:#f5f7fc;color:#556}
+.tocl button.on{background:#2152b5;color:#fff}
+.tocl .x{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;width:auto;background:#2152b5;color:#fff;z-index:9}header button{font-size:18px;background:#fff3;color:#fff;border:0;border-radius:12px;padding:8px 14px}
 .hello{display:flex;align-items:center;gap:12px;padding:14px}
 .hello video{width:110px;height:110px;object-fit:cover;border-radius:18px;background:#fff}
 .bub{background:#fff;border-radius:16px;padding:12px 14px;font-size:18px;font-weight:600;box-shadow:0 3px 10px #0001}
@@ -71,7 +78,8 @@ model-viewer{width:100%;height:340px;background:radial-gradient(#22306a,#0b1440)
   <div class="grid" id="grid"></div>
 </div>
 <div id="book" class="scr">
-  <header><button id="back">‹ Книжки</button><b id="bt"></b></header>
+  <header><button id="back">‹ Книжки</button><b id="bt"></b><button id="toc">☰ Оглавление</button><button id="lnk">🔗</button></header>
+  <div id="tocl" class="tocl"></div>
   <div class="pg"><div class="pn" id="pn"></div><div class="tip" id="tip" style="display:none">👆 Нажми на слово – Пятёркин скажет!</div><div class="wrap" id="wrap"><img id="pimg" alt=""><video id="mov" controls playsinline style="display:none;width:100%;max-height:78vh;border-radius:14px;background:#000"></video></div><div id="pl3"><h3>🪐 Покрути планету пальцем!</h3><model-viewer id="mv" camera-controls auto-rotate rotation-per-second="25deg" touch-action="pan-y" exposure="1.1" shadow-intensity="0"></model-viewer><div class="fk" id="fk"></div><div class="pb" id="pb"></div></div></div>
   <div class="bar"><button class="nav" id="prev">‹</button><video id="bv" muted loop playsinline></video><button class="btn play" id="play">▶ Слушать</button><button class="nav" id="next">›</button></div>
   <audio id="au"></audio><audio id="wa"></audio><div class="say" id="say"></div>
@@ -85,7 +93,7 @@ model-viewer{width:100%;height:340px;background:radial-gradient(#22306a,#0b1440)
 <script type="module" src="model-viewer.min.js"></script>
 <script>
 const PL=[['sun','Солнце','Звезда – огромный раскалённый шар. Светит само!'],['mercury','1 Меркурий','Самая маленькая планета, ближе всех к Солнцу'],['venus','2 Венера','Чуть меньше Земли'],['earth','3 Земля','Наш дом! Третья от Солнца'],['mars','4 Марс','Красноватая планета'],['jupiter','5 Юпитер','Самая большая планета!'],['saturn','6 Сатурн','Планета с широким кольцом'],['uranus','7 Уран','Крупнее Нептуна'],['neptune','8 Нептун','Дальше всех от Солнца']];
-const VER='36';
+const VER='37';
 const $=id=>document.getElementById(id);let KEY=null,BOOKS=null,cur=null,idx=0;const urls={};
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
 async function derive(pw){const c=await (await fetch('config.json',{cache:'no-store'})).json();
@@ -95,7 +103,7 @@ async function dec(path){const b=new Uint8Array(await (await fetch(path+'?v='+VE
 async function movUrl(path,prog){if(urls[path])return urls[path];const r=await fetch(path+'?v='+VER,{cache:'no-store'});const L=+r.headers.get('content-length')||0;const rd=r.body.getReader();const ch=[];let got=0,last=-1;for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;const pc=L?Math.min(99,Math.floor(got*100/L)):0;if(pc!==last){last=pc;prog(pc)}}const b=new Uint8Array(got);let o=0;for(const c of ch){b.set(c,o);o+=c.length}const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KEY,b.slice(12));const u=URL.createObjectURL(new Blob([d],{type:'video/mp4'}));urls[path]=u;return u}
 async function blobUrl(path,type){if(urls[path])return urls[path];const u=URL.createObjectURL(new Blob([await dec(path)],{type}));urls[path]=u;return u}
 let G=2;async function openLib(){BOOKS=JSON.parse(new TextDecoder().decode(await dec('d/books.bin'))).books;
- show('lib');$('hv').src=await blobUrl('d/v_govorit.bin','video/mp4');grid(2)}
+ show('lib');grid(2);openHash();$('hv').src=await blobUrl('d/v_govorit.bin','video/mp4')}
 function tile(title,sub,cover,fn,badge){const d=document.createElement('div');d.className='card'+(badge?' fold':'');d.innerHTML=(badge?`<b class="bdg">${badge}</b>`:'')+`<img><div>${title}<small>${sub}</small></div>`;d.onclick=fn;$('grid').append(d);blobUrl(cover,'image/jpeg').then(u=>d.querySelector('img').src=u)}
 function grid(g){G=g;$('grid').innerHTML='';scrollTo(0,0);const b3=BOOKS.filter(b=>b.grade==3);
  if(g==3){const d=document.createElement('div');d.className='card up';d.innerHTML='<div>← Назад<small>к книгам 2 класса</small></div>';d.onclick=()=>grid(2);$('grid').append(d)}
@@ -105,7 +113,14 @@ function grid(g){G=g;$('grid').innerHTML='';scrollTo(0,0);const b3=BOOKS.filter(
  if(g==2&&b3.length)tile('3 класс',b3.length+' книги – папка',b3[0].cover,()=>grid(3),'📁 3 класс')}
 async function openBook(b,i){cur=b;$('bt').textContent=b.title;show('book');await page(i)}
 let TOK=0;
-async function page(i){idx=i;const my=++TOK;const p=cur.pages[i];stop();$('pn').textContent=p.name?`с. ${p.n} – ${p.name}`:`с. ${p.n}`;[...document.querySelectorAll('.hot')].forEach(h=>h.remove());$('tip').style.display=p.items?'block':'none';$('play').style.display=p.audio?'':'none';$('pimg').src='';
+function pgName(p){return p.name?`с. ${p.n} – ${p.name}`:`с. ${p.n}`}
+function setHash(){const h=cur?'#'+cur.id+'/'+cur.pages[idx].n:'';if(location.hash!==h)history.replaceState(null,'',location.pathname+location.search+h)}
+function openToc(){const l=$('tocl');l.innerHTML=`<button class="x">✕ Закрыть</button><h3>${cur.title} – оглавление</h3>`;l.querySelector('.x').onclick=()=>l.classList.remove('on');let last='';cur.pages.forEach((p,k)=>{const b=document.createElement('button');if(p.name)last=p.name;b.textContent=p.name?pgName(p):(last?`с. ${p.n} · ${last} (продолжение)`:`с. ${p.n}`);if(!p.name)b.classList.add('sm');if(k===idx)b.classList.add('on');b.onclick=()=>{l.classList.remove('on');page(k)};l.append(b)});l.classList.add('on');l.scrollTop=0;const on=l.querySelector('button.on');if(on)on.scrollIntoView({block:'center'})}
+$('toc').onclick=openToc;
+$('lnk').onclick=async()=>{setHash();const u=location.href,t=cur.title+', '+pgName(cur.pages[idx]);try{if(navigator.share){await navigator.share({title:t,url:u});return}}catch(e){return}try{await navigator.clipboard.writeText(u);$('say').innerHTML='Ссылка скопирована<small>'+t+'</small>'}catch(e){$('say').innerHTML='<small>'+u+'</small>'}$('say').style.display='block';setTimeout(()=>$('say').style.display='none',2500)};
+function openHash(){const m=decodeURIComponent(location.hash.slice(1)).split('/');if(!BOOKS||!m[0])return false;const b=BOOKS.find(x=>x.id===m[0]);if(!b)return false;let k=b.pages.findIndex(p=>String(p.n)===m[1]);if(k<0)k=0;if(cur===b&&idx===k&&$('book').classList.contains('on'))return true;openBook(b,k);return true}
+addEventListener('hashchange',openHash);
+async function page(i){idx=i;const my=++TOK;const p=cur.pages[i];setHash();$('tocl').classList.remove('on');stop();$('pn').textContent=pgName(p);[...document.querySelectorAll('.hot')].forEach(h=>h.remove());$('tip').style.display=p.items?'block':'none';$('play').style.display=p.audio?'':'none';$('pimg').src='';
  $('prev').disabled=i===0;$('next').disabled=i===cur.pages.length-1;
  $('mov').pause();$('mov').style.display='none';$('pimg').style.display='';if(p.movie){$('play').style.display='none';$('pimg').style.display='none';$('mov').style.display='';$('mov').poster=await blobUrl(p.img,'image/jpeg');const nm=$('pn').textContent;$('pn').textContent=nm+' · ⏳ загружаю мультик…';let mu;try{mu=await movUrl(p.movie,pc=>{if(my===TOK)$('pn').textContent=nm+' · ⏳ загружаю мультик… '+pc+'%'})}catch(e){$('pn').textContent=nm+' · ⚠ мультик не загрузился, проверь интернет';return}if(my!==TOK)return;const mv=$('mov');mv.onerror=()=>{$('pn').textContent=nm+' · ⚠ телефон не открыл мультик (код '+(mv.error&&mv.error.code)+')'};mv.src=mu;mv.load();$('pn').textContent=nm+' · ▶ нажми, чтобы смотреть';mv.play().then(()=>{$('pn').textContent=nm}).catch(()=>{});mv.onplay=()=>{$('pn').textContent=nm}}
  const im=await blobUrl(p.img,'image/jpeg'),vv=await blobUrl(p.video,'video/mp4'),aa=p.audio?await blobUrl(p.audio,'audio/mpeg'):'';if(my!==TOK)return;
@@ -148,7 +163,7 @@ function dzPage(p){localStorage.setItem('dzp'+DS,p);const sb=DZ[DS];[...$('dzp')
   bc.onclick=()=>{d.querySelector('.zans').style.display='block';dzLog(tag+': проверил себя')};
   $('dzl').append(d)}scrollTo(0,0)}
 $('dzback').onclick=()=>{$('dza').pause();show('lib')};
-$('back').onclick=()=>{stop();show('lib')};
+$('back').onclick=()=>{stop();$('tocl').classList.remove('on');cur=null;setHash();show('lib')};
 $('out').onclick=()=>{localStorage.removeItem('k');location.reload()};
 async function tryKey(){try{await openLib();return true}catch(e){return false}}
 $('go').onclick=async()=>{$('err').textContent='Проверяю…';try{KEY=await derive($('pw').value.trim())}catch(e){$('err').textContent='Ошибка';return}
