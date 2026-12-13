@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пятёркин: отрасли экономики</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(#0b1d4d,#1b3d8f);color:#fff;text-align:center;padding:14px 10px 20px}
+.top{display:flex;align-items:center;justify-content:center;gap:8px;max-width:760px;margin:0 auto}
+.top img{height:100px;flex:0 0 auto}
+h1{margin:0;font-size:22px;letter-spacing:.5px}
+.bub{background:#fff;color:#1b3d8f;border-radius:16px;padding:8px 12px;font-weight:bold;font-size:15px;margin-top:6px}
+video{display:block;width:min(100%,360px);margin:14px auto 0;border-radius:14px;background:#000}
+h2{font-size:17px;margin:20px 0 8px}
+#w{position:relative;max-width:900px;margin:0 auto;border-radius:12px;overflow:hidden;background:#fff}
+#w img{display:block;width:100%}
+.z{position:absolute;border:3px solid transparent;border-radius:12px;cursor:pointer}
+.z.on{border-color:#ffd23f;background:rgba(255,210,63,.28)}
+button{font-size:18px;font-weight:bold;border:0;border-radius:28px;padding:12px 22px;background:#ffd23f;color:#1b3d8f;margin-top:12px}
+.sm{font-size:10px;opacity:.6;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="top"><img src="../ozhivi/s/atl_kot_pokaz.webp" alt=""><div><h1>ОТРАСЛИ ЭКОНОМИКИ</h1><div class="bub">Привет! Я Пятёркин, друг Вадима! Смотри ролик или нажимай на лист – я расскажу.</div></div></div>
+<video src="video.mp4" controls playsinline preload="metadata"></video>
+<h2>Озвученный лист: нажми на любое место</h2>
+<div id="w"><img src="list.webp" alt="Лист: отрасли экономики"></div>
+<button id="all">▶ Послушать весь лист по порядку</button>
+<audio id="au" preload="auto"></audio>
+<div class="sm">Карточки от Вадима</div>
+<div class="sm" style="margin-top:4px">Владелец сайта: ИП Костромина Татьяна Владимировна, ИНН 751502543290</div>
+<script>
+const W=2000,H=1414;
+const Z=[[45,155,1955,335,1],[45,360,350,975,2],[366,360,670,975,3],[686,360,992,975,4],[1008,360,1313,975,5],[1329,360,1635,975,6],[1651,360,1956,975,7],[45,1000,930,1330,8],[948,1000,1955,1330,9],[0,0,2000,135,0]];
+const w=document.getElementById('w'),au=document.getElementById('au');let zs=[],queue=[];
+Z.forEach(([x0,y0,x1,y1,i])=>{const d=document.createElement('div');d.className='z';d.style.cssText=`left:${x0/W*100}%;top:${y0/H*100}%;width:${(x1-x0)/W*100}%;height:${(y1-y0)/H*100}%`;d.onclick=()=>{queue=[];play(i)};w.appendChild(d);zs[i]=zs[i]||[];zs[i].push(d)});
+function play(i){document.querySelectorAll('.z.on').forEach(e=>e.classList.remove('on'));(zs[i]||[]).forEach(e=>e.classList.add('on'));au.src='a/'+String(i).padStart(2,'0')+'.mp3';au.play().catch(()=>{})}
+au.onended=()=>{document.querySelectorAll('.z.on').forEach(e=>e.classList.remove('on'));if(queue.length)play(queue.shift())};
+document.getElementById('all').onclick=()=>{queue=[1,2,3,4,5,6,7,8,9,10];play(0)};
+</script>
+</body>
+</html>
