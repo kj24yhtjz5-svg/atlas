@@ -37,7 +37,7 @@ const w=document.getElementById('w'),au=document.getElementById('au');let zs=[],
 Z.forEach(([x0,y0,x1,y1,i])=>{const d=document.createElement('div');d.className='z';d.style.cssText=`left:${x0/W*100}%;top:${y0/H*100}%;width:${(x1-x0)/W*100}%;height:${(y1-y0)/H*100}%`;d.onclick=()=>{queue=[];play(i)};w.appendChild(d);zs[i]=zs[i]||[];zs[i].push(d)});
 function play(i){document.querySelectorAll('.z.on').forEach(e=>e.classList.remove('on'));(zs[i]||[]).forEach(e=>e.classList.add('on'));au.src='a/'+String(i).padStart(2,'0')+'.mp3';au.play().catch(()=>{})}
 au.onended=()=>{document.querySelectorAll('.z.on').forEach(e=>e.classList.remove('on'));if(queue.length)play(queue.shift())};
-document.getElementById('all').onclick=()=>{queue=[1,2,3,4,5,6,7,8,9,10];play(0)};
+document.getElementById('all').onclick=()=>{queue=[1,2,3,4,5,6,7,8,9];play(0)};
 </script>
 </body>
 </html>
