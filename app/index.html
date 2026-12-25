@@ -93,7 +93,7 @@ model-viewer{width:100%;height:340px;background:radial-gradient(#22306a,#0b1440)
 <script type="module" src="model-viewer.min.js"></script>
 <script>
 const PL=[['sun','Солнце','Звезда – огромный раскалённый шар. Светит само!'],['mercury','1 Меркурий','Самая маленькая планета, ближе всех к Солнцу'],['venus','2 Венера','Чуть меньше Земли'],['earth','3 Земля','Наш дом! Третья от Солнца'],['mars','4 Марс','Красноватая планета'],['jupiter','5 Юпитер','Самая большая планета!'],['saturn','6 Сатурн','Планета с широким кольцом'],['uranus','7 Уран','Крупнее Нептуна'],['neptune','8 Нептун','Дальше всех от Солнца']];
-const VER='106';
+const VER='107';
 const $=id=>document.getElementById(id);let KEY=null,BOOKS=null,cur=null,idx=0;const urls={};
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
 async function derive(pw){const c=await (await fetch('config.json',{cache:'no-store'})).json();
@@ -113,7 +113,7 @@ function grid(g){G=g;$('grid').innerHTML='';scrollTo(0,0);const b3=BOOKS.filter(
  if(g==2&&b3.length)tile('3 класс',b3.length+' книги – папка',b3[0].cover,()=>grid(3),'📁 3 класс')}
 async function openBook(b,i){cur=b;$('bt').textContent=b.title;show('book');await page(i)}
 let TOK=0;
-function pgName(p){return p.name?`с. ${p.n} – ${p.name}`:`с. ${p.n}`}
+function pgName(p){return typeof p.n==='string'?p.name:p.name?`с. ${p.n} – ${p.name}`:`с. ${p.n}`}
 function setHash(){const h=cur?'#'+cur.id+'/'+cur.pages[idx].n:'';if(location.hash!==h)history.replaceState(null,'',location.pathname+location.search+h)}
 function openToc(){const l=$('tocl');l.innerHTML=`<button class="x">✕ Закрыть</button><h3>${cur.title} – оглавление</h3>`;l.querySelector('.x').onclick=()=>l.classList.remove('on');let last='';cur.pages.forEach((p,k)=>{const b=document.createElement('button');if(p.name)last=p.name;b.textContent=p.name?pgName(p):(last?`с. ${p.n} · ${last} (продолжение)`:`с. ${p.n}`);if(!p.name)b.classList.add('sm');if(k===idx)b.classList.add('on');b.onclick=()=>{l.classList.remove('on');page(k)};l.append(b)});l.classList.add('on');l.scrollTop=0;const on=l.querySelector('button.on');if(on)on.scrollIntoView({block:'center'})}
 $('toc').onclick=openToc;
@@ -122,10 +122,10 @@ addEventListener('hashchange',openHash);
 async function page(i){idx=i;const my=++TOK;const p=cur.pages[i];setHash();$('tocl').classList.remove('on');stop();$('pn').textContent=pgName(p);[...document.querySelectorAll('.hot')].forEach(h=>h.remove());$('tip').style.display=p.items?'block':'none';$('play').style.display=p.audio?'':'none';$('pimg').src='';
  $('prev').disabled=i===0;$('next').disabled=i===cur.pages.length-1;
  $('mov').pause();$('mov').style.display='none';$('pimg').style.display='';if(p.movie){$('play').style.display='none';$('pimg').style.display='none';$('mov').style.display='';$('mov').poster=await blobUrl(p.img,'image/jpeg');const nm=$('pn').textContent;$('pn').textContent=nm+' · ⏳ загружаю мультик…';let mu;try{mu=await movUrl(p.movie,pc=>{if(my===TOK)$('pn').textContent=nm+' · ⏳ загружаю мультик… '+pc+'%'})}catch(e){$('pn').textContent=nm+' · ⚠ мультик не загрузился, проверь интернет';return}if(my!==TOK)return;const mv=$('mov');mv.onerror=()=>{$('pn').textContent=nm+' · ⚠ телефон не открыл мультик (код '+(mv.error&&mv.error.code)+')'};mv.src=mu;mv.load();$('pn').textContent=nm+' · ▶ нажми, чтобы смотреть';mv.play().then(()=>{$('pn').textContent=nm}).catch(()=>{});mv.onplay=()=>{$('pn').textContent=nm}}
- const im=await blobUrl(p.img,'image/jpeg'),vv=await blobUrl(p.video,'video/mp4'),aa=p.audio?await blobUrl(p.audio,'audio/mpeg'):'';if(my!==TOK)return;
+ const im=await blobUrl(p.img,'image/jpeg'),vv=await blobUrl(p.video,'video/mp4'),aa=p.audio?await blobUrl(p.audio,p.audio.includes('.m4a')?'audio/mp4':'audio/mpeg'):'';if(my!==TOK)return;
  $('pimg').src=im;$('bv').src=vv;$('bv').pause();$('bv').currentTime=0;$('au').src=aa;if(p.items)hots(p);scrollTo(0,0);
  $('pl3').classList.toggle('on',p.extra==='planets');if(p.extra==='planets')planets();
- const n=cur.pages[i+1];if(n){blobUrl(n.img,'image/jpeg');if(n.audio)blobUrl(n.audio,'audio/mpeg')}}
+ const n=cur.pages[i+1];if(n){blobUrl(n.img,'image/jpeg');if(n.audio)blobUrl(n.audio,n.audio.includes('.m4a')?'audio/mp4':'audio/mpeg')}}
 async function plShow(i){$('fk').textContent=PL[i][2];[...$('pb').children].forEach((b,k)=>b.className=k==i?'on':'');$('mv').src=await blobUrl('d/pl_'+PL[i][0]+'.bin','model/gltf-binary')}
 function planets(){if(!$('pb').children.length)PL.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[1];b.onclick=()=>plShow(i);$('pb').append(b)});plShow(0)}
 function hots(p){for(const it of p.items){const h=document.createElement('div');h.className='hot';const[x0,y0,x1,y1]=it.box,pad=.008;
