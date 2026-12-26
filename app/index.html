@@ -112,7 +112,7 @@ model-viewer{width:100%;height:340px;background:radial-gradient(#22306a,#0b1440)
 <script type="module" src="model-viewer.min.js"></script>
 <script>
 const PL=[['sun','Солнце','Звезда – огромный раскалённый шар. Светит само!'],['mercury','1 Меркурий','Самая маленькая планета, ближе всех к Солнцу'],['venus','2 Венера','Чуть меньше Земли'],['earth','3 Земля','Наш дом! Третья от Солнца'],['mars','4 Марс','Красноватая планета'],['jupiter','5 Юпитер','Самая большая планета!'],['saturn','6 Сатурн','Планета с широким кольцом'],['uranus','7 Уран','Крупнее Нептуна'],['neptune','8 Нептун','Дальше всех от Солнца']];
-const VER='113';
+const VER='114';
 const $=id=>document.getElementById(id);let KEY=null,BOOKS=null,cur=null,idx=0;const urls={};
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
 async function derive(pw){const c=await (await fetch('config.json',{cache:'no-store'})).json();
@@ -125,7 +125,7 @@ let G=2;async function openLib(){BOOKS=JSON.parse(new TextDecoder().decode(await
  show('lib');grid(2);openHash();$('hv').src=await blobUrl('d/v_govorit.bin','video/mp4')}
 function tile(title,sub,cover,fn,badge){const d=document.createElement('div');d.className='card'+(badge?' fold':'');d.innerHTML=(badge?`<b class="bdg">${badge}</b>`:'')+`<img><div>${title}<small>${sub}</small></div>`;d.onclick=fn;$('grid').append(d);blobUrl(cover,'image/jpeg').then(u=>d.querySelector('img').src=u)}
 function grid(g){G=g;$('grid').innerHTML='';scrollTo(0,0);const b3=BOOKS.filter(b=>b.grade==3);
- if(g==3){const d=document.createElement('div');d.className='card up';d.innerHTML='<div>← Назад<small>к книгам 2 класса</small></div>';d.onclick=()=>grid(2);$('grid').append(d)}
+ if(g==3){const d=document.createElement('div');d.className='card up';d.innerHTML='<div>← Назад<small>к книгам 2 класса</small></div>';d.onclick=()=>grid(2);$('grid').append(d);const z=document.createElement('div');z.className='card dztile';z.innerHTML='<img src="icon512.png"><div>Пятёркин объясняет ДЗ<small>3 класс: как решать задания учебника</small></div>';z.onclick=()=>openDZ(3);$('grid').append(z)}
  for(const b of BOOKS.filter(b=>(b.grade==3)==(g==3)))tile(b.title,b.sub,b.cover,()=>b.toc&&b.pages.length>1?rbStart(b):openBook(b,0));
  if(g==2){const d=document.createElement('div');d.className='card dztile';d.innerHTML='<img src="icon512.png"><div>Пятёркин объясняет ДЗ<small>Как решать задания учебника</small></div>';d.onclick=openDZ;$('grid').prepend(d)}
  if(g==2){const w=document.createElement('div');w.className='card dztile';w.innerHTML='<img src="../globus/s/a03_kot_globus.webp"><div>🌍 Чудеса атласа<small>глобус, небо, компас, рентген, паспорт</small></div>';w.onclick=()=>location.href='../';$('grid').prepend(w)}
@@ -183,16 +183,17 @@ $('au').onended=stop;
 $('prev').onclick=()=>idx>0&&page(idx-1);$('next').onclick=()=>idx<cur.pages.length-1&&page(idx+1);
 
 let DZ=null,DS=0;const WAIT=180;
-async function openDZ(){if(!DZ)DZ=JSON.parse(new TextDecoder().decode(await dec('d/dz.bin'))).subjects;show('dz');$('dzv').src=await blobUrl('d/v_kniga.bin','video/mp4');
- $('dzt').innerHTML='';DZ.forEach((sb,i)=>{const b=document.createElement('button');b.textContent=sb.title;b.onclick=()=>dzSubj(i);$('dzt').append(b)});dzSubj(+(localStorage.getItem('dzs')||0)||0)}
-function dzSubj(i){DS=i;localStorage.setItem('dzs',i);[...$('dzt').children].forEach((b,k)=>b.className=k==i?'on':'');const sb=DZ[i],ps=Object.keys(sb.pages).sort((a,b)=>parseInt(a)-parseInt(b));
+let DG=2,DZC={};const dzk=()=>DG==3?'3_':'';
+async function openDZ(g){DG=g===3?3:2;DZ=DZC[DG]||(DZC[DG]=JSON.parse(new TextDecoder().decode(await dec(DG==3?'d/dz3.bin':'d/dz.bin'))).subjects);show('dz');$('dzv').src=await blobUrl('d/v_kniga.bin','video/mp4');
+ $('dzt').innerHTML='';DZ.forEach((sb,i)=>{const b=document.createElement('button');b.textContent=sb.title;b.onclick=()=>dzSubj(i);$('dzt').append(b)});dzSubj(+(localStorage.getItem('dzs'+dzk())||0)||0)}
+function dzSubj(i){DS=i;localStorage.setItem('dzs'+dzk(),i);[...$('dzt').children].forEach((b,k)=>b.className=k==i?'on':'');const sb=DZ[i],ps=Object.keys(sb.pages).sort((a,b)=>parseInt(a)-parseInt(b));
  $('dzp').innerHTML='';for(const p of ps){const b=document.createElement('button');b.textContent='с. '+p;b.onclick=()=>dzPage(p);$('dzp').append(b)}
- const last=localStorage.getItem('dzp'+i);dzPage(ps.includes(last)?last:ps[0])}
+ const last=localStorage.getItem('dzp'+dzk()+i);dzPage(ps.includes(last)?last:ps[0])}
 function dzLog(t){const j=JSON.parse(localStorage.getItem('jr')||'[]');j.unshift(new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' – '+t);localStorage.setItem('jr',JSON.stringify(j.slice(0,300)))}
 $('jrb').onclick=()=>{$('jrl').innerHTML=(JSON.parse(localStorage.getItem('jr')||'[]')).slice(0,60).join('<br>')||'Пока пусто'};
 async function dzPlay(f){const a=$('dza');a.src=await blobUrl(f,'audio/mpeg');a.play()}
 $('dza').onplay=()=>$('dzv').play();$('dza').onpause=$('dza').onended=()=>$('dzv').pause();
-function dzPage(p){localStorage.setItem('dzp'+DS,p);const sb=DZ[DS];[...$('dzp').children].forEach(b=>b.className=b.textContent=='с. '+p?'on':'');$('dzl').innerHTML='';
+function dzPage(p){localStorage.setItem('dzp'+dzk()+DS,p);const sb=DZ[DS];[...$('dzp').children].forEach(b=>b.className=b.textContent=='с. '+p?'on':'');$('dzl').innerHTML='';
  for(const z of sb.pages[p]){const d=document.createElement('div');d.className='z';const tag=`${sb.title}, с. ${p}, № ${z.n}`;
   d.innerHTML=`<h2><b>${z.n||'•'}</b>${z.t}</h2><div class="zb"><button class="ze">▶ Объясни, как решать</button><button class="zh">💡 Подсказка</button><button class="zc" disabled>🔒 Проверь себя</button></div><div class="zl">Сначала послушай объяснение и реши сам</div><div class="zhint">${z.h}</div><div class="zans">${z.a.join('\n')}</div>`;
   const[be,bh,bc]=d.querySelectorAll('button'),lk=d.querySelector('.zl');let t=null;const key='dzo:'+tag;
@@ -201,7 +202,7 @@ function dzPage(p){localStorage.setItem('dzp'+DS,p);const sb=DZ[DS];[...$('dzp')
   be.onclick=()=>{dzPlay(z.e);dzLog(tag+': объяснение');if(t!==null||!bc.disabled)return;let st=+localStorage.getItem(key)||Date.now();localStorage.setItem(key,st);
    t=setInterval(()=>{const s=Math.ceil(WAIT-(Date.now()-st)/1000);if(s<=0){clearInterval(t);open()}else lk.textContent=`Реши в тетради. «Проверь себя» откроется через ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000)};
   bh.onclick=()=>{d.querySelector('.zhint').style.display='block';dzPlay(z.hh);dzLog(tag+': подсказка')};
-  bc.onclick=()=>{d.querySelector('.zans').style.display='block';dzLog(tag+': проверил себя')};
+  bc.onclick=()=>{const an=d.querySelector('.zans');an.style.display='block';if(z.i&&!an.childElementCount){an.insertAdjacentHTML('beforeend','<small>Нажми на картинку – станет крупнее</small>');for(const f of z.i){const im=document.createElement('img');im.style.cssText='width:100%;display:block;border-radius:10px';im.onclick=()=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:999;background:#fff;overflow:auto';const w=new Image();w.src=im.src;w.style.cssText='width:max(100%,780px);display:block';o.append(w);o.onclick=()=>o.remove();document.body.append(o)};an.append(im);blobUrl(f,'image/jpeg').then(u=>im.src=u).catch(()=>{an.textContent='Нет сети. Нажми ещё раз.';setTimeout(()=>an.textContent='',2000)})}}dzLog(tag+': проверил себя')};
   $('dzl').append(d)}scrollTo(0,0)}
 $('dzback').onclick=()=>{$('dza').pause();show('lib')};
 $('back').onclick=()=>{rbClose();TOK++;$('mov').pause();stop();$('tocl').classList.remove('on');cur=null;setHash();show('lib')};
